@@ -1,6 +1,6 @@
 # 명령 참조
 
-`zuku`와 `zukujs`는 같은 명령입니다(`@zuku/cli` 릴리스 v27.26102701, 패키지 버전 0.3.1). 기존 명령에 `--json`을 붙이면 `zuku-command/1` 봉투로 출력합니다. 에이전트·제공자·Studio 명령과 현재 호환 경계는 [통합 CLI](unified-cli.md)에 있습니다.
+`zuku`와 `zukujs`는 같은 명령입니다. 아래 명령에 `--json`을 붙이면 `zuku-command/1` 봉투로 출력합니다. 에이전트·제공자·Studio 명령은 [통합 CLI](unified-cli.md)에 있습니다.
 
 ## 명령 요약
 
@@ -68,7 +68,7 @@ zukujs upload <dir | file.zwf | file.zip> [옵션]
 | `--verify` | 생성 후 소유자 권한으로 초안을 다시 조회해 확인 |
 
 - 디렉터리를 주면 `package`와 같은 코어로 패키지를 만든 뒤 업로드합니다. 메타데이터는 정규화된 `zukujs.json`에서 가져오고, 플래그가 있으면 플래그가 우선합니다.
-- `upload`는 공개(publish)하지 않습니다. 자세한 흐름은 [프로젝트 작업 흐름](project-workflow.md#upload-초안-생성)에 있습니다.
+- `upload`는 초안만 만듭니다. 자세한 흐름은 [프로젝트 작업 흐름](project-workflow.md#upload-초안-생성)에 있습니다.
 
 ## status / diagnostics
 
@@ -100,7 +100,7 @@ zukujs status [--check-api]
 
 ## 웹 프레임워크 명령
 
-이름 변경된 프레임워크 패키지 `zukujs`가 프로젝트에 설치되어 있으면 `dev`, `build`, `start`, `info`, `analyze`, `typegen`, `telemetry`, `upgrade`와 프레임워크의 나머지 등록 명령을 해당 패키지의 실행 파일로 전달합니다. 프레임워크는 [별도 저장소](https://github.com/zukuapp/zukujs)의 소스 설치 절차를 따르며 CLI가 자동으로 설치하지 않습니다.
+이름 변경된 프레임워크 패키지 `zukujs`가 프로젝트에 설치되어 있으면 `dev`, `build`, `start`, `info`, `analyze`, `typegen`, `telemetry`, `upgrade`와 프레임워크의 나머지 등록 명령을 해당 패키지의 실행 파일로 전달합니다. 프레임워크는 [별도 저장소](https://github.com/zukuapp/zukujs)의 소스 설치 절차로 프로젝트에 설치합니다.
 
 ```sh
 zukujs dev --help
@@ -108,4 +108,4 @@ zukujs build --webpack
 zukujs start
 ```
 
-네이티브 인수·출력·종료 상태를 그대로 전달하므로, 이 명령의 `--json` 지원은 프레임워크 명령 자체의 규칙을 따릅니다. 게임 명령의 JSON 봉투를 적용하지 않습니다. 프레임워크가 없으면 `FRAMEWORK_UNAVAILABLE`로 실패합니다. 프로젝트 디렉터리에서 프레임워크를 먼저 찾고 CLI 설치 위치에서도 찾으며, 같은 CLI로 돌아오는 실행 파일이나 패키지 밖으로 나가는 경로는 거부합니다.
+네이티브 인수·출력·종료 상태를 그대로 전달하므로, 이 명령의 `--json` 지원은 프레임워크 명령 자체의 규칙을 따릅니다. 프레임워크가 없으면 `FRAMEWORK_UNAVAILABLE`로 실패합니다. 프로젝트 디렉터리에서 프레임워크를 먼저 찾고 CLI 설치 위치에서도 찾으며, 같은 CLI로 돌아오는 실행 파일이나 패키지 밖으로 나가는 경로는 거부합니다.

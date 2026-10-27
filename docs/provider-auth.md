@@ -25,7 +25,7 @@ zuku auth logout [--provider <id>]
 | `custom-api-key`, `custom-env` | 사용자 지정 엔드포인트 키 | 아니요 | 예 `(exp!)` | 비밀 저장소 / 환경 변수 |
 | `custom-none` | 사용자 지정 주소, 자격 증명 없음 | 아니요 | 예 `(exp!)` | 없음 |
 
-Codex 메타데이터는 루트 `lib/experimental.mjs`의 `CODEX_AUTH_METHOD`를 읽어 오지만, 우리 Codex 연동은 어떤 값이 와도 항상 `official: false`, `experimental: true`로 고정됩니다. 사용자 지정 엔드포인트는 서비스의 공식 인증인지 알 수 없으므로 기본이 실험적입니다.
+Codex 연동의 메타데이터는 항상 `official: false`, `experimental: true`입니다. 사용자 지정 엔드포인트는 서비스의 공식 인증인지 알 수 없으므로 기본이 실험적입니다.
 
 ## 키 입력
 
@@ -43,7 +43,7 @@ zuku auth login --provider openai --verify             # 저장 후 어댑터의
 - 파이프 하나에는 비밀 하나만 받습니다(`--api-key-stdin`과 `--header`를 함께 쓸 수 없음).
 - 로컬(Ollama·LM Studio)은 저장할 것이 없어 `not-required`, Vertex는 `credential-chain`을 반환합니다.
 - 네이티브 생성은 `zuku login zuku --generate`로 `games:upload games:create games:publish games:generate`를 승인해야 합니다. 기존 3권한 계정은 `scope-required`로 표시하며 생성 요청을 거부합니다. 레거시 사용자 JWT·환경 변수 토큰은 네이티브 생성에 사용하지 않습니다.
-- Codex는 `zuku login codex --experimental`로 처음 연결하고 동의를 자체 보호 저장소에 기록합니다. 동의가 유지되는 동안 에이전트 실행마다 같은 플래그를 반복할 필요는 없으며, 메타데이터는 항상 Experimental·비공식입니다. 개인 Codex 로그인 상태나 다른 도구의 키 파일을 가져오지 않습니다.
+- Codex는 `zuku login codex --experimental`로 처음 연결하고 동의를 자체 보호 저장소에 기록합니다. 동의가 유지되는 동안 에이전트 실행마다 같은 플래그를 반복할 필요는 없으며, 메타데이터는 항상 Experimental·비공식입니다.
 
 ## 자격 증명 사용 순서
 
@@ -64,7 +64,7 @@ zuku auth login --provider openai --verify             # 저장 후 어댑터의
 ## 비밀 저장소
 
 - POSIX: `~/.config/zukujs/providers/secrets.json`, 현재 사용자 소유 0600 일반 파일, 0700 디렉터리. 심볼릭·하드 링크, 다른 소유자, 그룹/기타 권한은 `SECRET_STORE_UNSAFE`.
-- Windows: `%LOCALAPPDATA%\ZukuJS\providers\secrets.dpapi`. `lib/accounts/windows-protected-store.mjs`의 `readProtectedStore(filePath)`·`writeProtectedStore(filePath, plaintext)`·`withProtectedStoreLock(filePath, operation)` 파일 API를 사용합니다(CurrentUser DPAPI + 사용자 SID ACL). 보호 모듈을 쓸 수 없으면 평문으로 대신 저장하지 않고 실패합니다. Windows 실기 검증은 Windows CI에서 수행하며 Linux 모의 검증을 실제 DPAPI 검증으로 간주하지 않습니다.
+- Windows: `%LOCALAPPDATA%\ZukuJS\providers\secrets.dpapi`. `lib/accounts/windows-protected-store.mjs`의 `readProtectedStore(filePath)`·`writeProtectedStore(filePath, plaintext)`·`withProtectedStoreLock(filePath, operation)` 파일 API를 사용합니다(CurrentUser DPAPI + 사용자 SID ACL). 보호 모듈을 쓸 수 없으면 평문으로 대신 저장하지 않고 실패합니다.
 - 공개 설정(`config.json`)에는 비밀 헤더도 `{ "source": "secret" }` 또는 `{ "source": "env", "env": "VAR" }` 참조로만 기록합니다.
 - 키는 로그, 오류 메시지, `--json` 출력, 모델 입력, 어댑터 기술자(descriptor)에 들어가지 않습니다. 어댑터에는 열거되지 않는 내부 `getCredentials({signal})`만 전달하며 각 네트워크 작업 직전에 갱신합니다. 반환 형태는 `{kind:'api-key',apiKey,headers?}`, `{kind:'bearer',accessToken,headers?}`, `{kind:'none',headers?}`, `{kind:'cloud-chain',configuration}`입니다. 이 값과 getter는 공개 클라이언트·이벤트·설정으로 내보내지 않습니다.
 - 인증 변경은 비밀을 포함하지 않는 `authRevisions` UUID로 캐시를 무효화합니다. 진행 중 클라이언트는 키·헤더·설정·계정 generation이 바뀌면 새 계정으로 요청을 이어가지 않고 중단합니다. 동일 계정의 OAuth 토큰 갱신은 허용합니다.

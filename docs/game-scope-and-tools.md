@@ -1,6 +1,6 @@
 # 게임 범위 제한과 에이전트 도구
 
-`zuku`와 `zukujs`는 같은 CLI이고, CLI·ZUKU Studio·Browser Adapter는 모두 하나의 ZUKU Agent Core를 사용합니다. 이 문서는 Agent Core가 쓰는 게임 범위 제한 서비스(`lib/agent/scope/`)를 설명합니다. 이 서비스는 기존 ZUKU/ZUKUJS 게임·SDK·도구 프로젝트를 유지보수하는 도구 루프입니다. 새 게임을 만드는 기존 파이프라인(필수 스킬 5개, 실제 브라우저 플레이테스트)은 바뀌지 않습니다.
+`zuku`와 `zukujs`는 같은 CLI이고, CLI·ZUKU Studio·Browser Adapter는 모두 하나의 ZUKU Agent Core를 사용합니다. 이 문서는 Agent Core가 쓰는 게임 범위 제한 서비스(`lib/agent/scope/`)를 설명합니다. 이 서비스는 기존 ZUKU/ZUKUJS 게임·SDK·도구 프로젝트를 유지보수하는 도구 루프입니다. 새 게임은 기존 파이프라인(필수 스킬 5개, 실제 브라우저 플레이테스트)이 만듭니다.
 
 범위 제한은 시스템 프롬프트에만 의존하지 않고 다음 계층을 차례로 적용합니다.
 
@@ -10,7 +10,7 @@
       host 검증 ◀─ 관찰 ◀─ 실행 ◀─ 경로·명령 검증 ◀─ 도구 입력 검증 ◀─ 모델 JSON 행동 ◀┘
 ```
 
-모델은 권한을 갖지 않습니다(`MODEL != AUTHORITY`). 도구 런타임에는 공급자 정보가 전혀 입력되지 않으므로, 공급자를 바꿔도 허용되는 작업은 같습니다. 테스트로 공식·실험 공급자에서 같은 정책 결과가 나오는지 확인합니다.
+모델은 권한을 갖지 않습니다(`MODEL != AUTHORITY`). 도구 런타임에는 공급자 정보가 전혀 입력되지 않으므로, 공급자를 바꿔도 허용되는 작업은 같습니다.
 
 ## 공개 API
 
@@ -131,7 +131,7 @@ Agent Core의 직접 호출은 다음처럼 처리합니다.
 
 원본 보관은 수정보다 먼저 일어납니다. `ChangeJournal.write/patch`는 host 전용 `{ beforeWrite }` 훅을 받습니다. 이 훅은 모델 도구 입력의 일부가 아니며 runtime이 내부에서만 넘깁니다. 실행에서 경로를 처음 바꿀 때 훅은 `expected_sha256`과 일치한, inode를 확인한 원본 바이트를 받습니다. runtime은 이 바이트를 실행 store(`state.mjs createRunStore().backup`, 검증된 run 디렉터리에 0600 원자적 쓰기)를 통해 `.zukujs/agent/runs/<run>/backup-NNN.bin`에 저장하고 SHA-256을 확인합니다. 이 과정은 프로젝트에 임시 파일을 만들기 전에 끝납니다. 보관이 실패하면 프로젝트에는 아무것도 쓰지 않습니다(`SCOPE_STATE_UNSAFE`, 보관 개수 한도는 `SCOPE_LIMIT` 관찰). 마지막 `rename` 직전에는 파일이 여전히 보관한 바이트와 같은지 다시 확인합니다. 따라서 수정 후 영수증 기록이 실패하거나 프로세스가 중단되어도 원본 해시와 같은 backup은 run 디렉터리에 남아 있습니다. 새로 만든 파일은 원본이 없으므로 backup을 만들지 않습니다. 같은 경로를 다시 고쳐도 첫 원본만 보관합니다.
 
-알려진 한계: `lib/agent/state.mjs writeAtomic`은 임시 파일과 디렉터리를 fsync하지 않습니다. 이 서비스는 해당 모듈을 수정하지 않습니다. 순서(보관 완료 → 수정)는 보장하지만 전원 손실 내구성은 보장하지 않습니다. OS 크래시 시점에 page cache에만 있던 backup은 디스크에 남지 않습니다. 전원 손실 내구성을 확보하려면 root가 `writeAtomic`에 fsync를 추가해야 합니다.
+알려진 한계: `lib/agent/state.mjs writeAtomic`은 임시 파일과 디렉터리를 fsync하지 않습니다. 순서(보관 완료 → 수정)는 보장하지만 전원 손실 내구성은 보장하지 않습니다. OS 크래시 시점에 page cache에만 있던 backup은 디스크에 남지 않습니다.
 
 실패나 취소 시에는 현재 바이트가 이 실행이 쓴 바이트와 같은 파일만 되돌립니다. 다른 쪽이 바꾼 파일은 건드리지 않고 `rollback.conflicts`에 남깁니다. 검토용 diff는 항상 보존합니다.
 
@@ -139,7 +139,7 @@ Agent Core의 직접 호출은 다음처럼 처리합니다.
 
 프로젝트 테스트와 빌드는 프로젝트 코드를 실행하므로 **Linux bubblewrap(`/usr/bin/bwrap`) 안에서만** 실행합니다. 샌드박스 없이 실행하는 대체 경로는 없습니다.
 
-- **사용 가능 판정**: Linux여야 하고, bwrap은 root 또는 현재 사용자 소유이며 group/other 쓰기 권한이 없어야 합니다. 실제 bwrap으로 Node를 실행해 네트워크가 차단되는지 확인하는 probe도 통과해야 합니다. 조건이 맞지 않으면 `run_tests`/`run_build`를 `available: false`로 선언하고 실행을 거부합니다. Windows와 macOS는 검증된 격리 방법이 생길 때까지 사용할 수 없습니다. 내장 `validate`/`package`와 root의 브라우저 플레이테스트는 이와 별개로 동작합니다.
+- **사용 가능 판정**: Linux여야 하고, bwrap은 root 또는 현재 사용자 소유이며 group/other 쓰기 권한이 없어야 합니다. 실제 bwrap으로 Node를 실행해 네트워크가 차단되는지 확인하는 probe도 통과해야 합니다. 조건이 맞지 않으면 `run_tests`/`run_build`를 `available: false`로 선언하고 실행을 거부합니다. 내장 `validate`/`package`와 브라우저 플레이테스트는 이와 별개로 동작합니다.
 - **격리**:
   - 네임스페이스·세션: `--unshare-all`(네트워크 포함), `--die-with-parent`, `--new-session`
   - 권한·환경: `--clearenv`, `--cap-drop ALL`. 환경 변수는 PATH/HOME/TMPDIR/CI/NO_COLOR/LANG만 설정
@@ -238,11 +238,11 @@ Agent Core의 직접 호출은 다음처럼 처리합니다.
 .zukujs/agent/runs/<run_id>/thumbnail.png           yolo 플레이테스트 썸네일
 ```
 
-모든 파일은 기존 `lib/agent/state.mjs`의 검증된 0700 디렉터리에 0600 원자적 쓰기로 저장합니다. `receipt.json`은 만들지 않으므로 기존 `--resume`이 이 실행을 자기 것으로 오인하지 않습니다. 호출 명령 이름(`zuku`/`zukujs`)으로 상태를 나누지 않습니다.
+모든 파일은 기존 `lib/agent/state.mjs`의 검증된 0700 디렉터리에 0600 원자적 쓰기로 저장합니다. `receipt.json`은 만들지 않으므로 기존 `--resume`이 이 실행을 자기 것으로 오인하지 않습니다.
 
-## 9. root 통합 메모
+## 9. 통합 연결점
 
-Agent Core(`lib/agent-core/index.mjs`)는 이미 이 모듈을 기본으로 불러옵니다(`classifyWorkspace`, `admitGameRequest`, `createScopedToolRuntime`, `runScopedGameAgent`). 이 서비스는 해당 파일을 수정하지 않았습니다. root가 연결할 항목:
+Agent Core(`lib/agent-core/index.mjs`)는 이 모듈을 기본으로 불러옵니다(`classifyWorkspace`, `admitGameRequest`, `createScopedToolRuntime`, `runScopedGameAgent`). 루트 진입점이 연결할 항목:
 
 1. **검증 증거**: `createAgentCore({ verifyResult: verifyScopedResult })`. 연결하지 않으면 scoped 실행도 기존 `verifyLegacyResult`만 거치므로 공개 결과가 `verified: false`로 표시됩니다.
 2. **YOLO 플레이테스트**: `agentContext.playtest = ({ root, snapshot, signal }) => ({ passed, thumbnail: PNG bytes, observations })`. 기존 `createBrowserPlaytest().run`은 새 게임 계획(`plan`/`script`, `__zukuGame` 훅)이 필요하므로 그대로 넘기지 않습니다. 함수가 아니면 무시하고 YOLO를 막습니다.
@@ -261,16 +261,4 @@ Agent Core(`lib/agent-core/index.mjs`)는 이미 이 모듈을 기본으로 불�
 | `tests/agent-scope-durability.test.mjs` | 실제 파일 시스템과 실제 run store에서 순서 보장 확인: 기다린 `tool.requested/started` 거부 시 수정·명령 0건, backup 실패 시 수정 0건, rename 전 원본 backup 완료(영수증 실패 후에도 남음), **실제 bwrap** 빌드 출력의 순서·상한·완료 전 flush, 출력 거부·지연 시 프로세스 종료, 처리되지 않은 Promise 거부 없음. 스텁 샌드박스는 실행 횟수만 셉니다 |
 | `tests/agent-scope-core.test.mjs` | **실제 Agent Core**와 모의 공급자로 `game.maintain` 완료·검증 증거, 공급자 확인 전 범위 거부, 브라우저 actor 도구 정책 |
 
-bwrap을 쓸 수 없는 환경에서는 네이티브 테스트를 건너뛰고 사유를 표시합니다. 가짜로 통과시키지 않습니다.
-
-## 11. 출처
-
-Kilo Code(`Kilo-Org/kilocode`, MIT, 커밋 `76bcfd40be616a72f4697b3041565f322245b462`)의 다음 설계를 참고했습니다. 코드는 복사하지 않았고 이 저장소에서 새로 구현했습니다.
-
-| Kilo 경로 | 적용한 패턴 |
-| --- | --- |
-| `packages/opencode/src/tool/tool.ts` | 도구 정의 = id·설명·매개변수 스키마·execute. 잘못된 인수는 모델에게 "입력을 다시 작성하라"는 관찰로 반환 |
-| `packages/opencode/src/permission/index.ts` | deny 우선 평가와 hard ruleset. 여기서는 사용자 확인 없이 host 정책만 적용 |
-| `packages/opencode/src/tool/external-directory.ts` | 작업 공간 밖 경로를 기본 허용하지 않음 |
-| `packages/opencode/src/session/processor.ts` | 같은 도구·입력이 3회 반복되면 doom-loop로 보고 중단 |
-| `packages/opencode/src/session/prompt.ts` | 에이전트 단계 수 상한 |
+bwrap을 쓸 수 없는 환경에서는 네이티브 테스트를 건너뛰고 사유를 표시합니다.

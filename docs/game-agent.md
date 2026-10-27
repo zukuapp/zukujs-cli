@@ -1,10 +1,8 @@
 # ZukuJS 게임 개발 에이전트 (`zukujs agent`)
 
-`zukujs agent`는 로컬에서 실행되는 HTML5 게임 개발 에이전트입니다. 새 게임 요청은 설계 → 구조 → 구현 → 검증 → 실제 브라우저 플레이테스트 → 패키징까지 진행합니다. `--yolo`를 붙이면 업로드와 프로덕션 게시까지 한 번에 진행합니다. 기존 게임 폴더는 Core의 유지보수 작업으로 처리합니다([통합 CLI](unified-cli.md)). 이 문서는 릴리스 v27.26102701(패키지 버전 0.3.1) 기준입니다.
+`zukujs agent`는 로컬에서 실행되는 HTML5 게임 개발 에이전트입니다. 새 게임 요청은 설계 → 구조 → 구현 → 검증 → 실제 브라우저 플레이테스트 → 패키징까지 진행합니다. `--yolo`를 붙이면 업로드와 프로덕션 게시까지 한 번에 진행합니다. 기존 게임 폴더는 Core의 유지보수 작업으로 처리합니다([통합 CLI](unified-cli.md)).
 
-- 로컬 CLI 전용 기능입니다. 호스팅된 웹/클라우드 추론은 제공하지 않습니다.
-- 모델 연결(Codex OAuth)은 Experimental이며 ZukuJS의 비공식(unofficial) 연동입니다. Codex 자체가 비공식이라는 뜻이 아닙니다.
-- `version27` 프레임워크 식별자와 이 CLI의 패키지 버전(0.3.1)은 서로 다른 값입니다.
+모델 연결(Codex OAuth)은 Experimental이며 ZukuJS의 비공식(unofficial) 연동입니다.
 
 ## 처음 한 번
 
@@ -57,9 +55,7 @@ zukujs agent --resume run_20261003120000_0123abcd [--yolo | --draft]       # 기
 
 ## 실제 브라우저 플레이테스트
 
-플레이테스트는 모델 리뷰가 아니며, Node `vm`을 샌드박스로 쓰지 않습니다.
-
-- 고정 버전 `playwright-core`가 **샌드박스를 켠 Chromium**(`chromiumSandbox: true`; Playwright 기본값은 false)을 실행합니다. `--no-sandbox`로 물러서지 않으므로 root로 실행하면 `AGENT_PLAYTEST_SANDBOX`로 안전하게 실패합니다. 가짜 브라우저 대체 경로는 없습니다.
+- 고정 버전 `playwright-core`가 **샌드박스를 켠 Chromium**(`chromiumSandbox: true`; Playwright 기본값은 false)을 실행합니다. `--no-sandbox`로 물러서지 않으므로 root로 실행하면 `AGENT_PLAYTEST_SANDBOX`로 안전하게 실패합니다.
 - 검증된 스냅숏 **바이트**만 `127.0.0.1`의 임의 포트에서 메모리로 제공합니다. Host 헤더를 엄격히 확인하고, `default-src 'none'; script-src 'self'; connect-src 'self'; worker-src 'none' …` CSP를 붙입니다.
 - 루프백이 아닌 모든 요청과 WebSocket은 차단(route abort)되고, 서비스 워커는 막혀 있습니다. CSP 위반이나 차단된 외부 요청이 하나라도 있으면 실패입니다.
 - 브라우저 자식 프로세스 환경은 `PATH`/로캘 등 최소 허용 목록과 일회용 `HOME`뿐입니다. ZUKU·Codex·API 자격 증명, 실제 홈, 프록시 설정은 전달되지 않습니다.
@@ -110,4 +106,3 @@ zukujs agent --resume run_20261003120000_0123abcd [--yolo | --draft]       # 기
 
 - 자동 테스트: `tests/agent-*.test.mjs`. 오케스트레이션·남용 테스트는 스크립트된 제공자와 **모의(mock) 플레이테스트 러너**를 씁니다.
 - 실제 브라우저 테스트(`ZUKUJS_LIVE_BROWSER=1`, root가 아닌 사용자)는 샌드박스 Chromium으로 고정 게임, 적대적 게임(외부 요청·WebSocket·서비스 워커), 깨진 게임, Phaser 변형, 전체 에이전트 흐름을 실행합니다.
-- 실제 Codex OAuth 제공자와 실제 ZUKU 게시·한도 API를 상대로 한 종단 간 실행은 이 모듈의 테스트에 포함되지 않습니다.

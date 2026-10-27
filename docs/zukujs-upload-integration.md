@@ -1,6 +1,6 @@
 # Upload 구현과 API 계약
 
-`index.mjs`는 `commands/upload.mjs`에 프로젝트 패키저와 MIT 출처를 보존한 공개 ZWF 검증기를 연결합니다. 디렉터리 입력은 `lib/upload-project.mjs`가 `package`와 같은 `checkProject` 경로로 검증·패키징합니다. 임시 패키지 파일을 만들거나 프로젝트 코드를 실행하지 않습니다.
+`index.mjs`는 `commands/upload.mjs`에 프로젝트 패키저와 공개 ZWF 검증기를 연결합니다. 디렉터리 입력은 `lib/upload-project.mjs`가 `package`와 같은 `checkProject` 경로로 검증·패키징합니다. 임시 패키지 파일을 만들거나 프로젝트 코드를 실행하지 않습니다.
 
 ## 처리 순서
 
@@ -21,7 +21,7 @@
 | WASM 파일을 포함한 ZIP | `wasm` | `zip` |
 | ZWF2 | `zwf` | `zwf` |
 
-ZIP의 서버 실행 형식을 컨테이너 이름 `zip`과 혼동하면 정상 업로드 응답도 거부하게 됩니다. 이 차이는 실제 백엔드 실행 파일과 격리된 데이터베이스를 사용해 검증했습니다.
+ZIP의 서버 실행 형식을 컨테이너 이름 `zip`과 혼동하면 정상 업로드 응답도 거부하게 됩니다.
 
 ## 모듈 경계
 
@@ -30,6 +30,6 @@ ZIP의 서버 실행 형식을 컨테이너 이름 `zip`과 혼동하면 정상 
 - `lib/upload-package.mjs`: 입력 바이트에 대한 독립 검증과 서버 실행 형식 판정.
 - `lib/upload-client.mjs`: 허용된 API 주소, 길이가 정해진 multipart, 제한된 JSON 응답과 공개 오류 필드.
 - `lib/upload-receipt.mjs`: 사용자 소유 디렉터리에 배타적으로 만드는 `0600` 영수증. 인증 토큰·원격 응답 전문을 저장하지 않습니다.
-- `lib/vendor/zwf/`: 공개 ZWF 0.1.0 검증 코드와 MIT 고지.
+- `lib/vendor/zwf/`: 공개 ZWF 0.1.1 검증 코드와 MIT 고지.
 
 `runUpload(args, context)`의 자격 증명·클라이언트 주입은 격리 테스트에 사용합니다. 일반 CLI는 고정 운영 API와 내장 패키저를 사용합니다. 검증 현황과 플랫폼 제한은 [verification.md](verification.md)에 있습니다.

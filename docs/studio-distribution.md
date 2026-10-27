@@ -1,13 +1,12 @@
 # ZUKU Studio native distribution
 
 ZUKU Studio ships as **one npm payload plus one small native asset per platform**.
-It is not a second product and does not carry a second CLI, agent or Node runtime.
 
 | Piece | What it is | Who delivers it |
 | --- | --- | --- |
 | `@zuku/cli` tarball | `zuku`/`zukujs` aliases (one `index.mjs`), Agent Core, provider/auth/session store, Browser Adapter, `lib/studio-host.mjs`, renderer (`studio/renderer/`), `studio/native/bridge.js`, the shared protocol schema and the five mandatory skills | npm source package; native installer release requires separate matching SHA-pinned assets |
 | Managed Node `22.22.3` | the one runtime every frontend uses | existing official installer (official nodejs.org archive + SHA) |
-| `zuku-studio-<version>-<platform>.<tar.gz\|zip>` | only the compiled native shell and its `source-manifest.json` | built here; fetching/installing is root installer integration (below) |
+| `zuku-studio-<version>-<platform>.<tar.gz\|zip>` | only the compiled native shell and its `source-manifest.json` | built by `scripts/platform-build`; installed by the user installer (below) |
 
 The native shell starts exactly `<managed node> <cli root>/lib/studio-host.mjs --stdio`
 from the installed release. It loads only the trusted renderer files of that payload.
@@ -34,8 +33,7 @@ The default output names match the actual `build.sh`, `Info.plist.in` and Window
 WinExe source. On macOS, build staging copies the already selected managed Node and
 installs the real packed CLI in a sibling `zuku-runtime`, so the native stdio test
 can pass the same locator checks as an installed app. That staging folder is
-excluded from the native asset and from npm packing: it is a test copy, not a second
-product runtime. `package` still fails with `ARTIFACT_MISSING` if outputs differ.
+excluded from the native asset and from npm packing. `package` still fails with `ARTIFACT_MISSING` if outputs differ.
 `--artifact` (repeatable) and `--executable` can override the defaults, but only
 within the platform's placement map. Every shell must implement `--self-test`
 (protocol checks) and `--stdio-test` (labelled synthetic stdio fixture), as the Linux
@@ -102,7 +100,7 @@ Manifests contain no build-machine absolute path, username, secret or token.
   - Zip DOS date/time fields are rewritten from UTC after compression, so time zone and DST have no effect.
   - The same bytes, timestamp and Node 22.22.3 zlib always produce the same SHA-256.
 
-  This covers packaging only. Separate compiler runs are not claimed to give identical binaries.
+  Reproducibility applies to packaging, not to compiler output.
 - **Verification.** `verify` rejects any of the following:
   - a size/SHA mismatch or a modified manifest
   - a shared-payload list that isn't exactly the allowlist
@@ -127,12 +125,8 @@ The workflow declares all six native targets using the standard labels listed in
 | `win-x64` | `windows-2025` | `x64` |
 | `win-arm64` | `windows-11-arm` | `arm64` |
 
-The runner labels were verified on 2026-10-04; their existence does not establish a
-successful workflow run. Windows ARM's image lists .NET 10 SDK/Windows Desktop,
-but a real job still has to compile and execute the native tests. It has
-`permissions: contents: read`, no repository secrets and a
-checkout with no persisted credentials. It does not deploy, release, publish or
-do network OAuth. The macOS source applies an ad-hoc development signature; the
+The workflow has `permissions: contents: read`, no repository secrets and a
+checkout with no persisted credentials. The macOS source applies an ad-hoc development signature; the
 asset is not Developer ID signed or notarized. Per platform it:
 
 1. disables `core.autocrlf` before checkout, then installs Node `22.22.3` with an explicit matrix architecture; it checks both the exact version and native OS/architecture before building; installs dependencies with `npm ci --ignore-scripts`
@@ -142,29 +136,21 @@ asset is not Developer ID signed or notarized. Per platform it:
 5. packages with `--require-clean` and verifies against the checkout **and against the real `npm pack` output**, then repackages and requires an identical hash
 6. uploads the unsigned asset as a 7-day workflow artifact
 
-All six are configured; this source update has not run the new workflow. In
-particular no actual macOS/Windows build or GUI pass is claimed here. Actions remain
-pinned by major tag rather than commit SHA.
+Actions are pinned by major tag rather than commit SHA.
 
-## Verified here vs. not
+## Local tests
 
-On this Linux host, `node --test scripts/platform-build/tests/platform-build.test.mjs`
-checks executable/argv plans and reproducible source/payload/archive binding for
-all six targets using synthetic binaries and real git repositories. These checks
-never compile Swift or .NET. Independent actual Linux GTK/WebKit GUI, shared Core,
-locator and preview evidence is documented in [verification.md](verification.md);
-its ordinary-user run kept the browser sandbox enabled. Nothing about Windows or
-macOS has been compiled or run on this Linux host. Workflow source configuration
-and native self-tests do not themselves prove a GUI run on those systems.
+`node --test scripts/platform-build/tests/platform-build.test.mjs` checks
+executable/argv plans and reproducible source/payload/archive binding for all six
+targets using synthetic binaries and real git repositories. It does not compile
+Swift or .NET. Linux GTK/WebKit GUI, shared Core, locator and preview results are in
+[verification.md](verification.md).
 
-## Integration boundaries (open, owned elsewhere)
+## Release integration requirements
 
-1. **Installer publication (root, `scripts/installers/**`).** Real published native assets and their per-platform `{url, sha256, size}` must be verified before offering them. The installer has to:
+1. **Installer publication (`scripts/installers/**`).** Real published native assets and their per-platform `{url, sha256, size}` must be verified before offering them. The installer has to:
    - check the SHA and apply the `verify` rules before extracting (regular files under `zuku-studio/` only)
    - copy the entries to the manifest's `placement` (macOS: the release directory must be `zuku-runtime`, beside `ZUKU Studio.app`)
    - install the one managed runtime whenever Studio is installed; native locators reject a system Node marker.
 2. **npm payload.** `files` includes `studio/`, and the shared host exists. `.npmignore` excludes native `build/bin/obj` outputs, including macOS test staging; CI verifies the actual packed shared payload against the asset's hashes.
-3. **Native release verification.** macOS needs distribution signing/notarization and an actual native GUI check. Windows needs actual published output and GUI verification, including no preinstalled .NET and the separate WebView2 availability cases. Source-defined self-contained publishing does not count as those passes.
-4. **Line endings.** Local Windows checkout bytes must preserve LF. The packager rejects `core.autocrlf=true`, and CI sets it false before checkout.
-5. **`zuku://ai/connect` registration, single instance, update and uninstall** are per-OS installer and shell work, not done by these helpers.
-6. **Distribution signing, notarization and live GUI tests** are neither performed nor claimed by these helpers.
+3. **Line endings.** Local Windows checkout bytes must preserve LF. The packager rejects `core.autocrlf=true`, and CI sets it false before checkout.

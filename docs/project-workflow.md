@@ -1,6 +1,6 @@
 # 프로젝트 작업 흐름
 
-`create` → `validate` → `package`는 로컬에서만 동작합니다. `upload`는 패키지를 올리고 초안 JUMP 콘텐츠를 만듭니다. 공개(publish)는 CLI가 하지 않는 별도 동작입니다.
+`create` → `validate` → `package`는 로컬에서만 동작합니다. `upload`는 패키지를 올리고 초안 JUMP 콘텐츠를 만듭니다.
 
 `validate`, `package`, `upload`는 같은 코어(`checkProject`, `inspectProject`, `inspectPackageFile`)를 공유하므로 세 명령의 검사 결과가 일치합니다.
 
@@ -36,7 +36,7 @@ zukujs create catch-game
 | `jump` | 아니요 | `{ game_id, genre, platform: { pc, mobile?, tablet? } }` |
 | `package` | 아니요 | `{ format: "zwf" \| "zip", exclude: [상대 경로...] }` |
 
-예시(값은 설명용):
+예시:
 
 ```json
 {
@@ -69,7 +69,7 @@ zukujs package . --format zip -o build/game.zip --force
 
 ### 패키지 규칙
 
-- 경로 정렬, 고정 타임스탬프로 결정적(재현 가능) 출력. ZWF2는 MIT 라이선스 `zukuapp/zwf` 0.1.0 구현(고지 포함)으로 만듭니다.
+- 경로 정렬, 고정 타임스탬프로 결정적(재현 가능) 출력. ZWF2는 MIT 라이선스 `zukuapp/zwf` 0.1.1 구현(고지 포함)으로 만듭니다.
 - 거부: 심볼릭 링크, 하드 링크, 경로 탈출(traversal), 특수 파일, 네이티브 실행 파일, 대소문자 충돌, 압축 해제 예산을 넘는 아카이브.
 - 프로젝트 코드나 메타데이터의 빌드 명령을 실행하지 않습니다.
 - 해시 무결성은 게시자 서명이 아니며, 권한 선언은 방화벽 보장이 아닙니다.
@@ -92,13 +92,13 @@ zukujs upload dist/game.zwf --title "Catch Game" --platform pc,mobile --tag arca
 3. **`POST /api/v1/contents`**: `jump.status: "draft"`, `publish_to_thread: false`로 초안을 만들고 `data.content.id`와 초안 상태를 확인합니다. 초안의 `jump.package.format`은 패키지 파일 형식(`zip` 또는 `zwf`)이며, 업로드 응답의 실행 형식(`html5`/`wasm`/`zwf`)과 다른 값입니다.
 4. **`--verify`(선택)**: 소유자 권한으로 `GET /api/v1/contents/{id}`를 호출해 초안을 다시 확인합니다.
 
-`POST /contents/{id}/publish`는 호출하지 않습니다. 초안은 공개 목록에 나타나지 않지만 `/uploads/...` 파일 URL은 공개 주소입니다.
+초안은 공개 목록에 나타나지 않지만 `/uploads/...` 파일 URL은 공개 주소입니다.
 
 ### 재시도와 영수증
 
-- 두 요청은 원자적이지 않으며 서버에 멱등 키·롤백 엔드포인트가 없습니다. CLI는 변경 요청을 자동으로 재시도하지 않습니다.
+- `upload`의 두 요청은 원자적이지 않으며 멱등 키와 롤백 엔드포인트를 사용하지 않습니다. CLI는 변경 요청을 자동으로 재시도하지 않습니다.
 - 결과가 모호한 경우(5xx, 408, 전송 실패)는 재시도하지 않고 그 결과를 영수증에 기록합니다. 다시 실행하기 전에 초안이 이미 생겼는지 확인합니다.
-- 영수증은 기본 `.zukujs/receipts`(또는 `--receipt-dir`)에 현재 사용자 소유, 권한 `0600` 파일로 저장합니다. 정리된 결과만 담고 토큰·자격 증명·개인화된 전체 응답은 담지 않습니다.
+- 영수증은 기본 `.zukujs/receipts`(또는 `--receipt-dir`)에 현재 사용자 소유, 권한 `0600` 파일로 저장합니다.
 - 프로젝트를 저장소에 올릴 때 `.zukujs/`는 커밋하지 않습니다.
 
 ### 오류
@@ -107,4 +107,4 @@ HTTP 상태와 검증된 API 오류 코드를 그대로 보고합니다. 주요 
 
 ## 공개(publish)
 
-공개는 이 CLI 범위 밖입니다. 서비스의 `POST /api/v1/contents/{id}/publish`는 소유자가 명시적으로 호출해야 하며, 첫 공개 시각을 유지하고 Thread 글을 중복 생성하지 않습니다.
+공개 배포는 `zuku deploy <path> --yolo` 또는 `zuku agent --yolo`로 요청합니다. 계정 연결과 한도는 [ZUKU 계정과 게임 배포](zuku-account.md)에 있습니다.

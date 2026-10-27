@@ -1,6 +1,6 @@
 # 통합 CLI 앞문과 Agent Core
 
-`zuku`와 `zukujs`는 같은 `index.mjs`를 실행하는 같은 CLI입니다. 두 이름은 같은 Agent Core, 같은 제공자 설정(`~/.config/zukujs/providers`), 같은 인증 저장소, 같은 세션 기록을 씁니다. 호출 이름은 어디에서도 읽지 않습니다.
+`zuku`와 `zukujs`는 같은 `index.mjs`를 실행하는 같은 CLI입니다. 두 이름은 같은 Agent Core, 같은 제공자 설정(`~/.config/zukujs/providers`), 같은 인증 저장소, 같은 세션 기록을 씁니다.
 
 CLI 명령은 Agent Core의 얇은 앞문입니다. 에이전트 루프, 세션 저장소, 제공자 설정, 자격 증명 저장소는 Agent Core와 그 안의 기존 ProviderRuntime만 가집니다. 연결 코드는 `lib/cli-core-runtime.mjs` 한 곳에 있고, 전송·투영만 합니다.
 
@@ -24,11 +24,9 @@ CLI 명령은 Agent Core의 얇은 앞문입니다. 에이전트 루프, 세션 
 | `run [--port n] [--once]` | Core `game.run` 스냅샷을 읽기 전용 미리보기로 127.0.0.1에서 제공합니다. `--once`는 미리보기 정보만 반환합니다. |
 | `studio [--port n]` | 공식 로컬 브라우저 화면(`https://ai.zuzunza.com`)이 쓰는 Browser Adapter를 127.0.0.1:43127에서 시작합니다. 페어링·세션 이어받기·브라우저 인증 요청은 이 터미널에서만 승인합니다. |
 | `doctor [--no-start]` | CLI·Core·활성 제공자/모델·인증 상태(메타데이터만)·프레임워크·작업 폴더 분류 보고. |
-| `provider`, `model`, `auth` | 기존 명령 그대로이며, 실행 기반만 Core 디스패치로 바뀌었습니다. |
+| `provider`, `model`, `auth` | Core 디스패치로 실행합니다. |
 
-로컬 브라우저 화면을 공식 지원합니다. 원격 클라우드 실행은 제공하지 않습니다.
-
-`login zuku|codex`, `deploy`, `account`, `upload`는 원래 인증·API 경로를 그대로 씁니다. Core로 우회하지 않습니다.
+`login zuku|codex`, `deploy`, `account`, `upload`는 Core를 거치지 않고 각자의 인증·API 경로를 씁니다.
 
 ### agent 옵션
 
@@ -37,7 +35,7 @@ CLI 명령은 Agent Core의 얇은 앞문입니다. 에이전트 루프, 세션 
 - `--yolo` / `--draft`: 세션 모드입니다. YOLO 계정 확인과 서버 한도(계정별 6시간 3회 프로덕션 게시)는 Core/오케스트레이터가 판정합니다.
 - `--resume <run_id>`: 같은 폴더의 기록으로 Core `session.input`의 `resume`을 보냅니다.
 - `--browser /절대/경로/chrome`: 네이티브 CLI가 먼저 등록된 게임 프로젝트에 실행 파일을 승인합니다. Core는 경로와 파일 신원·SHA-256을 보호된 저장소에 보관하고, 요청에는 프로젝트에 묶인 불투명 핸들만 전달합니다. Core 재시작 뒤에도 파일을 다시 확인하며, 실행 전에 파일이 바뀌면 `BROWSER_EXECUTABLE_CHANGED`로 실패합니다. 브라우저 화면이나 Studio 렌더러는 이 승인을 만들거나 사용할 수 없습니다.
-- 새 게임과 `--resume`은 게임 계획에 따른 실제 샌드박스 플레이테스트를 수행합니다. 기존 게임 유지보수의 `--browser`는 로드·렌더링·입력 검사를 수행하며, 게임 전체 규칙 검증을 의미하지 않습니다. Chromium 샌드박스, 최소 환경 변수, 네트워크·CSP 제한은 그대로 적용됩니다.
+- 새 게임과 `--resume`은 게임 계획에 따른 실제 샌드박스 플레이테스트를 수행합니다. 기존 게임 유지보수의 `--browser`는 로드·렌더링·입력 검사를 수행합니다. 두 경우 모두 Chromium 샌드박스, 최소 환경 변수, 네트워크·CSP 제한을 적용합니다.
 - 범위 판정(게임 개발 목적만 허용)은 Core가 공급자 호출 전에 합니다. 거부 문구는 `This agent is restricted to ZUKU/ZUKUJS game-development tasks.`입니다.
 
 ## 제공자·모델·인증
@@ -65,16 +63,15 @@ CLI 명령은 Agent Core의 얇은 앞문입니다. 에이전트 루프, 세션 
 
 ## 라이브러리·테스트 연결점
 
-- `provider`/`model`/`auth`에 `providerRuntime`, `providerContext`, `home`, `environment`를 명시하면 이전처럼 ProviderRuntime을 직접 씁니다.
-- `agent`에 `provider`, `deploy`, `playtest`, `upload`를 명시하면 이전처럼 프로세스 안 오케스트레이터를 씁니다. `parseAgentArgs`, `runGameAgent`, `resumeGameAgent` 내보내기는 바뀌지 않았습니다.
+- `provider`/`model`/`auth`에 `providerRuntime`, `providerContext`, `home`, `environment`를 명시하면 ProviderRuntime을 직접 씁니다.
+- `agent`에 `provider`, `deploy`, `playtest`, `upload`를 명시하면 프로세스 안 오케스트레이터를 씁니다.
 - `run(args, { core: { stateDir, autostart: false } })` 또는 `{ coreClient }`로 격리된 Core에 붙일 수 있습니다(`tests/cli-unified-core.test.mjs`).
 
-## Core 호환성과 남은 경계
+## Core 호환성
 
-릴리스 v27.26102701(패키지 버전 0.3.1)은 `zuku-agent/1` 프로토콜을 유지하며 `hello`의 `provider-config/2`, `provider-header-auth/1`, `browser-grant/1` 기능으로 확장 지원을 확인합니다. 제공자 옵션·헤더 참조·환경 변수 참조 해제는 같은 Core 설정 저장소에 보존되고 재시작 후 실제 어댑터 요청에 적용됩니다. 공개 결과는 설정·모델 가격·검색 상태와 제거 결과를 전달하고, 제공자 오류는 안전한 고정 오류 코드로 보고합니다.
+CLI는 `zuku-agent/1` 프로토콜을 사용하며 `hello`의 `provider-config/2`, `provider-header-auth/1`, `browser-grant/1` 기능으로 확장 지원을 확인합니다. 제공자 옵션·헤더 참조·환경 변수 참조 해제는 같은 Core 설정 저장소에 보존되고 재시작 후 실제 어댑터 요청에 적용됩니다. 공개 결과는 설정·모델 가격·검색 상태와 제거 결과를 전달하고, 제공자 오류는 안전한 고정 오류 코드로 보고합니다.
 
 이전 Core가 필요한 기능을 광고하지 않으면 고급 설정, 헤더 인증·검증, 브라우저 승인을 보내기 전에 `CORE_PROTOCOL_GAP`로 실패합니다. Core를 최신 소스로 다시 시작한 뒤 실행합니다. 브라우저 실행 파일은 네이티브 승인 경로에서만 전달되며 `session.input`의 원시 경로·인수·환경 변수는 허용하지 않습니다.
 
 - 프로젝트 등록은 경로마다 처음 목적(`game.maintain`/`game.init`)이 고정됩니다. 한 번 유지보수용으로 등록한 폴더에서 `agent --name`(새 게임)을 실행하면 `PERMISSION_REQUIRED`입니다. 새 게임은 별도 폴더에서 만듭니다.
-- 이전 `agent`는 ZUKU 게임 폴더에서도 항상 새 게임을 만들었습니다. 지금은 Core 판정에 따라 그 폴더를 유지보수합니다. 새 게임은 `--name`이나 `init`으로 만듭니다.
-- Windows·macOS 네이티브 GUI의 실행 검증과 배포 자산 버전은 [플랫폼 검증 기록](verification.md)에 있습니다. 이 릴리스는 기존 0.3.0 Studio 자산을 교체하지 않으며 새 GUI 검증을 포함하지 않습니다.
+- Windows·macOS 네이티브 GUI의 검증 기록과 배포 자산 버전은 [플랫폼 검증 기록](verification.md)에 있습니다.

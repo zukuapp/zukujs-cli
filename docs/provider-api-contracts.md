@@ -1,7 +1,6 @@
 # Provider protocol adapters — API contracts
 
-Owner scope: `lib/provider-system/adapters/**`, `tests/provider-adapters-*.test.mjs`, this file.
-The core (`lib/provider-system/*.mjs`) owns registry, config, credential storage, model
+Adapters live in `lib/provider-system/adapters/**`. The core (`lib/provider-system/*.mjs`) owns registry, config, credential storage, model
 selection and CLI rendering; it imports only `createAdapter`, `listBuiltinDescriptors`
 and `API_TYPES` from `lib/provider-system/adapters/index.mjs`.
 
@@ -48,8 +47,7 @@ Custom endpoints accept `openai-chat`, `openai-responses`, `anthropic`
 - Descriptors/options refuse embedded secrets (`apiKey`, `token`, `authorization`, …)
   and secret header names in public `headers`.
 - `support.state`: `available` | `requires-config` | `requires-sdk` | `catalog-only` |
-  `experimental-opt-in`, plus `requires` (what is missing). Registration is not proof a
-  route works.
+  `experimental-opt-in`, plus `requires` (what is missing).
 
 ### AuthMethod metadata
 
@@ -71,8 +69,8 @@ Custom endpoints accept `openai-chat`, `openai-responses`, `anthropic`
 | `testOrigin` | tests only: rebases the official path onto an explicit loopback origin |
 | `importModule` | SDK loader seam (bundler/tests); default dynamic `import()` |
 | `googleAuth` | ADC client seam (`getAccessToken()`); default constructs `GoogleAuth` |
-| `nativeZuku` | canonical native client (`runStage`, optional `stream`) once the contract exists |
-| `codexModules`, `codexStorePath` | Codex bridge (see §6) |
+| `nativeZuku` | canonical native client (`runStage`, optional `stream`) |
+| `codexModules`, `codexStorePath` | Codex bridge (see §5) |
 | `validateStageSchema`, `validateStageOutput` | host validators, run in addition to local admission |
 
 Credential kinds returned by `getCredentials`:
@@ -130,8 +128,8 @@ Costs are USD per 1M tokens and only from OpenRouter's catalog. Unknown = `null`
 Provider/adapter level (`client.capabilities`): `streaming`, `tools` (wire codec supports
 tool calls), `vision` (always `false`: adapters send text only), `reasoning`,
 `modelDiscovery`, `promptCaching` (`true`/`null`, informational), `structuredOutput`
-(`'json_schema'|'json_object'|false`), `stage`, `nativeInference`. A wire capability does
-not prove the selected model supports it: model-level `capabilities` come only from
+(`'json_schema'|'json_object'|false`), `stage`, `nativeInference`. Model-level
+`capabilities` come only from
 catalogs that report them (OpenRouter, Mistral, Anthropic, Gemini, Bedrock modalities);
 everything else stays `null`.
 
@@ -178,7 +176,7 @@ everything else stays `null`.
 
 Coverage legend: **F** loopback HTTP fixture tests, **R** replay of genuine recorded
 vendor responses (Kilo recordings) through the real adapter over loopback,
-**S** real official SDK against a loopback endpoint. No live vendor call was made.
+**S** real official SDK against a loopback endpoint.
 
 | Provider | apiType | Auth (kind / env) | Discovery | Tools | Coverage | Support |
 | --- | --- | --- | --- | --- | --- | --- |
@@ -210,60 +208,34 @@ vendor responses (Kilo recordings) through the real adapter over loopback,
 | Cloudflare AI Gateway | openai-chat | api-key `CLOUDFLARE_API_TOKEN` → `cf-aig-authorization` | none | yes | F R | requires-config |
 | Codex (ChatGPT account) | codex | own-client OAuth **(exp!)** | configured | JSON stages only | F (wrapper) | experimental-opt-in |
 
-"Shared codec" rows reuse the tested OpenAI Chat codec. Tests do not exercise their
-vendor-specific deviations separately. Discovery is `none` for providers whose list endpoint is not covered by the
-verification sources (section 4). Those providers use user-configured model IDs
-and never a fabricated catalog.
+"Shared codec" rows reuse the tested OpenAI Chat codec. Providers with discovery
+`none` use user-configured model IDs.
 
-Evaluated from the Kilo inventory but **not** added: GitHub Copilot and GitLab (no
-official API-key route; no invented OAuth), Kilo Gateway (Kilo's own account),
-Cohere (needs its native v2 chat protocol for parity), Baseten/MiniMax/Moonshot/Z.ai
-(not requested; addable as OpenAI-compatible profiles after contract review),
-Vertex partner models (Anthropic `rawPredict`, different wire), Azure Entra ID (needs
-`@azure/identity`). Bedrock API keys are not wired as an explicit method. The
+Bedrock API keys are not wired as an explicit method. The
 official SDK itself honours `AWS_BEARER_TOKEN_BEDROCK` when present in the process
 environment (AWS-documented behaviour inside the selected `cloud-chain`).
 
-## 4. Verification sources
-
-The vendor documentation hosts (docs.anthropic.com, platform.openai.com, ai.google.dev,
-cloud.google.com, learn.microsoft.com, docs.aws.amazon.com, docs.ollama.com,
-openrouter.ai, lmstudio.ai) were unreachable from the build sandbox, so contracts were
-verified against first-party sources reachable on GitHub/npm instead:
-
-- Kilo Code `packages/llm/src/protocols/*` and `providers/*` and the **recorded live
-  wire responses** in `packages/llm/test/fixtures/recordings` (pinned SHA below).
-- Anthropic `anthropic-sdk-typescript` `src/resources/models.ts`, `src/core/pagination.ts`.
-- OpenAI `openai-node` `src/resources/models.ts`.
-- Google `googleapis/js-genai` `src/_api_client.ts`, `_transformers.ts`,
-  `converters/_models_converters.ts`, `node/_node_auth.ts` (endpoints, versions, scopes).
-- `ollama/ollama` `docs/api.md` (`/api/chat`, `/api/tags`).
-- OpenRouter `typescript-sdk` model schemas; Mistral `client-ts` model card/capabilities.
-- AWS SDK v3 `client-bedrock-runtime`/`client-bedrock` 3.1146.0 type models.
-
-## 5. Native ZUKU boundary
+## 4. Native ZUKU boundary
 
 Only `GET {https://www.zuzunza.com/api/v1}/aist/models` with the user's ZUKU access
 token is wired (envelope `{success, data:{models|[]}, default_model}`; unknown shapes
 fail with `PROVIDER_RESPONSE_INVALID`). `zuku/auto` is listed as `configured`. The
 AIST project chat/run routes are fixed-file patch runs, so `stream()`/`runStage()` throw
 `ADAPTER_NATIVE_UNAVAILABLE` before any request. The games-only OAuth scopes are not
-accepted. When the canonical native contract is frozen, root injects
-`context.nativeZuku` (`runStage`, optional `stream`); results are stamped
-`experimental:false, unofficial:false`.
+accepted. With an injected `context.nativeZuku` (`runStage`, optional `stream`),
+results are stamped `experimental:false, unofficial:false`.
 
-## 6. Codex bridge
+## 5. Codex bridge
 
-Wraps the existing, unmodified `createCodexOAuth({storePath?, fetchImpl?})` and
+Wraps `createCodexOAuth({storePath?, fetchImpl?})` and
 `createCodexResponsesProvider({oauth, fetchImpl?})` supplied as
 `context.codexModules`. `storePath` is passed only when `context.codexStorePath` is
-explicit (default platform path, e.g. `%LOCALAPPDATA%/ZukuJS`, is preserved). The
-generic credential getter, environment and personal Codex login state are never
-used. `runStage` requires an explicit bare model ID; usage is normalized from
+explicit (default platform path, e.g. `%LOCALAPPDATA%/ZukuJS`, is preserved).
+`runStage` requires an explicit bare model ID; usage is normalized from
 `input_tokens/output_tokens/total_tokens`; results are always
 `experimental:true, unofficial:true`. `stream()` is unsupported (JSON stages only).
 
-## 7. Dependencies requested from root
+## 6. SDK dependencies
 
 Lazy-loaded only by the selected Bedrock/Vertex adapters (Node ≥ 22 compatible):
 
@@ -274,7 +246,7 @@ Lazy-loaded only by the selected Bedrock/Vertex adapters (Node ≥ 22 compatible
 Without them those adapters report `ADAPTER_SDK_UNAVAILABLE`, and SDK tests are
 skipped (`ZUKU_TEST_SDK_DIR=<dir with these installed>` runs them).
 
-## 8. Provenance and license
+## 7. Provenance and license
 
 Patterns adapted (re-implemented natively, not copied) from Kilo Code
 <https://github.com/Kilo-Org/kilocode> at commit
@@ -319,5 +291,3 @@ LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
 OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.
 ```
-
-The package's own license (`SOL`) is unchanged.

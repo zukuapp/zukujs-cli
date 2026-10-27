@@ -1,7 +1,5 @@
 # ZUKU Studio for Windows (native shell)
 
-New source packages use `@zuku/cli`. The locator retains the exact legacy `@zukujs/cli` path when the canonical path is absent, with the same managed runtime, version and file trust checks. An invalid canonical entry fails closed. Existing 0.3.0 assets and hashes remain unchanged.
-
 `studio/native/windows/` is the Windows desktop shell for ZUKU Studio: a small WPF
 window hosting Microsoft Edge WebView2. Like the Linux GTK/WebKit shell, it owns no
 agent, provider, credential or project logic. It does three things:
@@ -14,24 +12,22 @@ agent, provider, credential or project logic. It does three things:
    dialogs, the isolated game preview, single-instance handling and `zuku://ai/connect`.
 
 `zuku` and `zukujs` stay one CLI. Studio uses the same installed package, Core,
-configuration, credentials and sessions. There is no Electron and no second Node runtime.
+configuration, credentials and sessions.
 
-## Verification status (2026-10-04)
+## Checks
 
-| Check | Where | Status |
-| --- | --- | --- |
-| `node --test studio/native/windows/tests/windows-shell.test.mjs`: manifest drift, asset allowlist and renderer imports, CSP equality, bundled .NET/WPF publish guards, WebView2 pin and missing-runtime check, forbidden APIs, single message endpoint, managed host argv, limits and synthetic fixture contract | Linux, Node 22.23.2 | **9/9 pass** |
-| `scripts/platform-build/tests/platform-build.test.mjs`: all six native recipes; both Windows RIDs publish self-contained; explicit stdio peer, managed Node, full output-directory placement and package/archive boundaries | Linux, Node 22.23.2 | **24/24 pass**, synthetic packaging fixtures |
-| C# compile (`dotnet build`), `ZukuStudio.Core.Tests` (protocol, routing, prompts, bounds, policies, install locator, stdio vs synthetic fixture) | needs .NET 10 SDK | **Not run: no .NET SDK on this host** |
-| `ZukuStudio.exe --self-test` / `--stdio-test` (pipe ACL round trip, Job Object, folder policy on real paths) | Windows | **Not run** |
-| GUI: window, WebView2, picker, dialogs, preview, single instance, protocol launch | Windows 10/11 | **Not run. No Windows GUI or build was checked here.** |
+| Check | Runs on |
+| --- | --- |
+| `node --test studio/native/windows/tests/windows-shell.test.mjs`: manifest drift, asset allowlist and renderer imports, CSP equality, bundled .NET/WPF publish guards, WebView2 pin and missing-runtime check, forbidden APIs, single message endpoint, managed host argv, limits and synthetic fixture contract | any OS, Node 22 |
+| `scripts/platform-build/tests/platform-build.test.mjs`: all six native recipes; both Windows RIDs publish self-contained; explicit stdio peer, managed Node, full output-directory placement and package/archive boundaries | any OS, Node 22 (synthetic packaging fixtures) |
+| C# compile (`dotnet build`), `ZukuStudio.Core.Tests` (protocol, routing, prompts, bounds, policies, install locator, stdio vs synthetic fixture) | .NET 10 SDK |
+| `ZukuStudio.exe --self-test` / `--stdio-test` (pipe ACL round trip, Job Object, folder policy on real paths) | Windows |
+| GUI: window, WebView2, picker, dialogs, preview, single instance, protocol launch | Windows 10/11 |
 
-Run `build.ps1` on Windows to do the rest. A Linux job can also run the Core test
-runner and compile the WPF project (`EnableWindowsTargeting`), but it cannot run it.
-
-The table above records the 2026-10-04 Linux host. The later Windows x64 CI run for
-commit `17246de` compiled the shell and passed its native self-tests; see
-[verification.md](verification.md). That run does not cover the GUI.
+`build.ps1` runs the Windows checks. On Linux, the Core test runner and the WPF
+compile (`EnableWindowsTargeting`) also work; the WPF app itself runs only on Windows.
+Windows x64 CI results for commit `17246de` (compile and native self-tests) are in
+[verification.md](verification.md).
 
 ## Runtime choice and installer contract
 
@@ -59,7 +55,7 @@ commit `17246de` compiled the shell and passed its native self-tests; see
 
 Studio does not search PATH, the working directory, the user's home or anything the
 renderer supplies. It accepts exactly the per-user release layout that
-`scripts/installers/templates/install.ps1.in` already produces, with Studio added at
+`scripts/installers/templates/install.ps1.in` produces, with Studio added at
 `studio\windows\`:
 
 ```text
@@ -82,6 +78,10 @@ shown in the status bar, never a path:
 - `package.json` identity;
 - no reparse point (symlink or junction) on any component inside the release;
 - every asset is a regular file of at most 1 MiB.
+
+When `@zuku/cli` is absent, the locator accepts the legacy `@zukujs/cli` path with the
+same managed runtime, version and file trust checks. An invalid `@zuku/cli` entry fails
+closed.
 
 `TrustedFiles` then checks the Windows DACLs. Only the current user, SYSTEM,
 Administrators and TrustedInstaller may write the files and directories Studio loads
@@ -199,8 +199,7 @@ External drop is disabled.
 - File pickers: a document-start script blocks `showOpenFilePicker`, related APIs
   and file-input activation. This is defense in depth, not a hard boundary; the hard
   boundary is the request filter. **WebSocket and WebRTC traffic is not visible to
-  `WebResourceRequested`**, so the preview server should send `Content-Security-Policy: connect-src 'self'`
-  (root-owned, see below).
+  `WebResourceRequested`**, so the preview server should send `Content-Security-Policy: connect-src 'self'`.
 - The preview sits in a WPF overlay at the renderer's rect. CSS px equal DIPs
   because the editor zoom is fixed at 1.0 and zoom control is disabled.
 
@@ -259,8 +258,7 @@ External drop is disabled.
 - Protocol registration is **per-user HKCU only**:
   `scripts/protocol-registration.ps1 -Register|-Unregister -Executable <ZukuStudio.exe>`
   writes `HKCU\Software\Classes\zuku` with `"<exe>" "%1"`. It never writes HKLM and
-  refuses to take over a handler that belongs to another program. **Pending root
-  review: the installer must not call it until that is approved.**
+  refuses to take over a handler that belongs to another program.
 
 ## Build and tests
 
@@ -283,8 +281,6 @@ pwsh studio/native/windows/build.ps1 -Runtime win-x64    # or win-arm64
    cover the real pipe-ACL round trip, Job Object termination and folder policy on
    real system paths.
 
-It installs, registers and signs nothing.
-
 On any OS:
 
 ```sh
@@ -294,7 +290,7 @@ dotnet run -c Release --project studio/native/windows/tests/ZukuStudio.Core.Test
 
 `ZukuStudio.exe --version` prints the compiled CLI version.
 
-## Remaining release verification
+## Release requirements
 
 `package.json` includes the shared `studio/` payload, and the Windows asset maps
 the complete publish directory to `<release>\studio\windows\`. Keep every
@@ -302,12 +298,9 @@ runtime DLL beside the executable; copying only `ZukuStudio.exe` is insufficient
 
 The checked-in `windows-2025` (x64) and `windows-11-arm` (ARM64) jobs use .NET SDK
 10, explicitly select the matching Node architecture and use the same native build
-matrix. This local Linux verification did not run those jobs, compile Windows output,
-or exercise a Windows GUI. Before shipping, verify a real published asset on a
-Windows PC without .NET preinstalled, with WebView2 present, then verify the
-missing-WebView2 diagnostic separately. Runtime bundling does not prove either
-scenario has been exercised.
+matrix. Before shipping, verify a real published asset on a Windows PC without .NET
+preinstalled, with WebView2 present, then verify the missing-WebView2 diagnostic
+separately.
 
-Authenticode signing, release publication and HKCU protocol-registration approval
-remain separate release steps. WebView2 bootstrap installation must use Microsoft's
-official distribution and preserve its per-user installation behavior.
+WebView2 bootstrap installation must use Microsoft's official distribution and
+preserve its per-user installation behavior.

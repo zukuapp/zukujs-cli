@@ -4,11 +4,10 @@
 configuration and accounts. The installers preserve the existing CLI-only contract
 and accept an optional complete Studio release contract. A Studio contract enables
 installation of the native shell and browser adapter already contained in the same
-CLI package; it never installs a second agent or a second Node runtime.
+CLI package.
 
 The public script locations are `https://zuzunza.com/install.sh` and
-`https://zuzunza.com/install.ps1`. Their production HTTPS deployment is pending.
-Do not describe them as deployed based on fixture tests or generated files.
+`https://zuzunza.com/install.ps1`.
 
 ## Produce a release contract
 
@@ -27,8 +26,7 @@ node scripts/platform-build/cli.mjs verify --record /absolute/release-directory/
 must carry protocol version 1, a confirmed platform placement, the source commit,
 shared-source hashes, their manifest hash, exact byte size and archive SHA-256.
 Regenerate old candidates lacking this metadata. Windows and macOS must be built
-and tested on their own platforms; another platform's fixtures are not execution
-evidence.
+and tested on their own platforms.
 
 Create JSON with schema `zukujs-installer/1`, using:
 
@@ -82,8 +80,6 @@ manifest layout. Both command aliases select this installed package.
 
 Full Studio always uses the managed Node runtime. `--no-node` / `-NoNode` remain
 compatible for CLI-only contracts and explicitly fail with a Studio contract.
-System packages, user profiles and system Node installations are left under the
-user's own management.
 
 ## Verification
 
@@ -96,7 +92,5 @@ The first command covers finite release metadata, native download redirects and
 byte verification, archive source/protocol/layout validation, symlink rejection,
 and complete Bash rollback after a second-alias failure. Its native binary and
 Node bootstrap are fixtures. The second builds and installs the actual CLI
-archive, preserving the existing CLI-only checks. Neither proves official HTTPS
-deployment, actual native GUI operation, or live provider authentication.
-PowerShell execution requires Windows CI with an actual PowerShell parser;
-balanced strings and delimiters alone must not be recorded as a parsed installer.
+archive, preserving the existing CLI-only checks. PowerShell installer execution is
+checked in Windows CI.

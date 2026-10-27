@@ -6,9 +6,6 @@ agent loop, provider client, credential store, filesystem or process access. Eve
 action is a typed Agent Core method sent through the preload bridge, and every status
 it shows comes from Core results or `zuku-agent/1` events.
 
-Electron main/preload, the native auth prompt, the project picker, preview hosting
-and packaging belong to the native host owner. This document covers only the renderer.
-
 ## Layout
 
 | Area | Content |
@@ -48,7 +45,6 @@ window.zukuStudio = {
 - `onMessage` receives `zuku-agent/1` event envelopes. Each one is checked with
   `validateEvent`; invalid events are counted and dropped, never shown. The relay may
   also send `{kind:'status', state:'connected'|'disconnected'|'cursor_expired'|'closed', code?, minimumSequence?}`.
-  This status shape is a renderer proposal for root main to confirm.
 - `rect` is in CSS pixels relative to the renderer viewport: finite, integer, clamped to
   the viewport, and at least 16px in each dimension. It is re-sent after resize, scroll
   or pane changes. `hidePreview` is called when the slot is hidden, the handle fails, or
@@ -115,10 +111,7 @@ the native-only controls (project picker, preview, provider enable/disable) are 
   ZUKU_STUDIO_CHROME=/opt/zuku-thumbnail-browser/chrome-linux64/chrome node --test tests/studio-renderer-dom.test.mjs
   ```
 
-The DOM test validates the renderer only. It does not test the Electron launch,
-preload or Core integration.
-
-## Integration notes for root
+## Integration notes
 
 1. `client.mjs` imports `../../lib/agent-protocol/schema.mjs`. The packaged app must serve
    `studio/renderer/**` and that file from one origin that satisfies the page CSP
@@ -128,5 +121,4 @@ preload or Core integration.
    `{projects|sessions|providers|models|matches}`; `session.create` → `{sessionId}`;
    `project.read` → `{content, sha256, encoding?}`; `project.patch` → `{sha256}`;
    `game.preview` → `{previewHandle}`; `hello` → `{protocolVersion}`.
-4. `studio/renderer/client.mjs` does not use `lib/agent-protocol/client.mjs`. It can delegate to it as long as the bridge contract above stays the same.
-5. Main must check `auth.request.experimental` and `session.input.experimental` against Core policy. The renderer flag is only the user's opt-in, not an authority.
+4. Main must check `auth.request.experimental` and `session.input.experimental` against Core policy. The renderer flag is only the user's opt-in, not an authority.

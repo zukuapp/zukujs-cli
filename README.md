@@ -23,10 +23,10 @@
 `@zuku/cli`는 ZUKU/ZukuJS 게임을 만들고 검증하는 로컬 AI 에이전트와 명령줄 도구입니다. `zuku`와 기존 `zukujs`는 같은 진입점, Agent Core, 제공자 설정, 인증과 세션을 공유합니다.
 
 - 릴리스 버전: v27.26102701.
-- npm 패키지 버전(`package.json` `version`): 0.3.1. 0.3.1은 npm 배포 후보이며, npm 게시 전에는 소스 체크아웃에서 실행합니다.
-- 기존 0.3.0 네이티브 Studio 자산은 npm 패키지와 별도로 배포합니다. 이 릴리스는 새 GUI 자산을 포함하지 않습니다.
+- npm 패키지 버전(`package.json` `version`): 0.3.1.
+- 네이티브 Studio 자산(0.3.0)은 npm 패키지와 별도로 배포합니다.
 
-GTK/WebKit, AppKit/WKWebView, WPF/WebView2 Studio와 로컬 Browser Adapter는 같은 Core에 연결합니다. 원격 클라우드 실행은 제공하지 않습니다. 플랫폼별 검증 기록은 [검증과 테스트](docs/verification.md)에 있습니다.
+GTK/WebKit, AppKit/WKWebView, WPF/WebView2 Studio와 로컬 Browser Adapter는 같은 Core에 연결합니다. 플랫폼별 검증 기록은 [검증과 테스트](docs/verification.md)에 있습니다.
 
 ## 요구 사항
 
@@ -82,7 +82,7 @@ zuku agent "게임 설명" --browser /절대/경로/chrome
 
 - 제공자와 모델은 `provider`, `model`, `auth` 명령으로 관리합니다.
 - 비공식 Codex 인증은 명시적인 `--experimental`과 `(exp!)` 표시를 사용합니다.
-- 웹 프레임워크 패키지 `zukujs`가 설치된 프로젝트에서는 `zukujs dev`, `build`, `start` 등 프레임워크 명령으로 위임합니다. CLI는 프레임워크를 자동으로 설치하지 않습니다. 출력·설치 규칙은 [명령 참조](docs/commands.md#웹-프레임워크-명령)에 있습니다.
+- 웹 프레임워크 패키지 `zukujs`가 설치된 프로젝트에서는 `zukujs dev`, `build`, `start` 등 프레임워크 명령으로 위임합니다. 프레임워크는 프로젝트에 직접 설치합니다. 출력·설치 규칙은 [명령 참조](docs/commands.md#웹-프레임워크-명령)에 있습니다.
 
 ## 설정
 
@@ -105,8 +105,8 @@ zuku agent "게임 설명" --browser /절대/경로/chrome
 | [프로젝트 작업 흐름](docs/project-workflow.md) | `zukujs.json`, 패키지 규칙, ZWF2, 초안 업로드, 영수증 |
 | [이름 규칙과 마이그레이션](docs/naming.md) | `zuku-cli`/`zuku`/`ZUKU_*`에서 옮기기 |
 | [검증과 테스트](docs/verification.md) | 로컬 검증, 통합 검증 현황 |
-| [배포·라이선스·출처](docs/release-and-license.md) | 미게시 상태, 라이선스, 포함한 MIT 코드 |
-| [통합 CLI와 Agent Core](docs/unified-cli.md) | 별칭, 공유 상태, 명령 전달과 현재 호환 경계 |
+| [라이선스와 출처](docs/release-and-license.md) | 라이선스, 포함한 MIT 코드 |
+| [통합 CLI와 Agent Core](docs/unified-cli.md) | 별칭, 공유 상태, 명령 전달, Core 호환성 |
 | [게임 에이전트](docs/game-agent.md) | 게임 제작, 플레이테스트, YOLO 한도와 결과 불명 복구 |
 | [제공자](docs/providers.md) / [모델](docs/models.md) / [인증](docs/provider-auth.md) | 제공자 어댑터, 모델 검색, 공식·실험 인증 |
 | [게임 범위와 도구](docs/game-scope-and-tools.md) | 실행 시 적용하는 작업·경로·명령 경계 |
@@ -117,8 +117,6 @@ zuku agent "게임 설명" --browser /절대/경로/chrome
 - ZWF: [`zukuapp/zwf`](https://github.com/zukuapp/zwf)(MIT). 이 CLI는 0.1.1 구현을 고지와 함께 포함합니다.
 - API 안내: <https://docs.zuzunza.com/>
 - 공개 문서 시작점: [ZUKU 개발자 허브](https://github.com/zukuapp/.github/blob/main/docs/README.md)
-
-`zukujs.json`, ZWF2 매니페스트, Next2D `jump-manifest.schema.json`, API `jump` 메타데이터는 서로 다른 형식입니다.
 
 ## 기여하기
 

@@ -8,6 +8,5 @@
 - Modifications: none. Both files are byte-identical to the pinned upstream commit.
 - Dependency: `fflate` pinned to `0.8.3`.
 - Machine-readable provenance: `PROVENANCE.json`.
-- Until a registry publication is available, the CLI ships this exact upstream
-  implementation. `tests/zwf-conformance.test.mjs` verifies provenance and the
+- The CLI ships this exact upstream implementation. `tests/zwf-conformance.test.mjs` verifies provenance and the
   checked-in canonical compile/inspect fixtures.

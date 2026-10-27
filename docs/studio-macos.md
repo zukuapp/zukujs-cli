@@ -1,10 +1,7 @@
 # ZUKU Studio for macOS (native shell)
 
-New source packages use `@zuku/cli`. The locator retains the exact legacy `@zukujs/cli` path when the canonical path is absent, with the same managed runtime, version and file trust checks. An invalid canonical entry fails closed. Existing 0.3.0 assets and hashes remain unchanged.
-
 `studio/native/macos/` is the macOS desktop host for ZUKU Studio. It is a small Swift
-AppKit app with two `WKWebView`s. It does not bundle Electron or a second Node runtime,
-and it has no agent of its own. Every agent, provider, auth, session and project
+AppKit app with two `WKWebView`s. Every agent, provider, auth, session and project
 operation goes to the same Agent Core that `zuku`/`zukujs` use. The shell starts Core as
 a child process running the shared typed stdio host:
 
@@ -15,16 +12,6 @@ a child process running the shared typed stdio host:
 `Foundation.Process` starts it with a fixed executable and a fixed argv. No shell is
 involved and no command string is built. `NODE_*`, `DYLD_*` and `npm_*` variables are
 removed from the child environment.
-
-Verification status:
-
-- CI (`.github/workflows/studio-platform.yml`) compiles the shell and runs the native
-  and stdio self-tests on `darwin-x64` and `darwin-arm64` runners. The recorded run is
-  listed in [verification.md](verification.md).
-- On Linux, only the JavaScript admission codec and the source-level consistency checks
-  run (see [Checks](#checks)).
-- macOS GUI, distribution signing and LaunchServices behaviour have no verification
-  record.
 
 ## Layout
 
@@ -76,12 +63,16 @@ only when all of these hold:
   parent directory. The only group-writable parent allowed is `/Applications`
   (root:admin).
 
+When `@zuku/cli` is absent, the locator accepts the legacy `@zukujs/cli` path with the
+same managed runtime, version and file trust checks. An invalid `@zuku/cli` entry fails
+closed.
+
 Any failure is shown in the status line with a code: `STUDIO_RUNTIME_MISSING`,
 `STUDIO_RUNTIME_UNTRUSTED`, `STUDIO_RUNTIME_VERSION_MISMATCH`,
 `STUDIO_PROTOCOL_SCHEMA_MISMATCH` or `STUDIO_BUNDLE_UNAVAILABLE`. The renderer stays in
 its offline state, and nothing falls back to another runtime.
 
-**Integration notes for the installer and root owners:**
+**Installer requirements:**
 
 * On macOS, the user installer must place the release at `<dir>/zuku-runtime` next to
   `ZUKU Studio.app`, and its `zuku`/`zukujs` launchers must point into that same
@@ -207,7 +198,7 @@ The renderer never sees decisions, credentials, chosen paths or preview URLs.
 * Only the exact token-free `zuku://ai/connect` is accepted. It focuses Studio and
   shows that a browser connection is expected. Every other URL, including any with a
   query, only focuses the window. No credential, path or command is ever read from a
-  URL. No contract currently requires an opaque challenge id, so none is accepted.
+  URL.
 
 ## Build, signing and distribution
 
@@ -225,8 +216,7 @@ bash studio/native/macos/build.sh --arch arm64 --stage-runtime --node /abs/path/
 * Signing is **ad hoc** (`codesign --sign - --options runtime`). It is for **local
   development only**: the app is not notarized, and Gatekeeper on other Macs will not
   trust it.
-* Official distribution is a separate release step this repository does not perform
-  without credentials:
+* Official distribution requires a Developer ID identity:
   1. Sign with a Developer ID Application identity, using the hardened runtime and a
      secure timestamp.
   2. Notarize with `xcrun notarytool submit --wait`.
