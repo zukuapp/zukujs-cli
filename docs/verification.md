@@ -55,12 +55,16 @@ sha256sum dist/*.zwf
 zukujs validate dist/*.zwf
 ```
 
-두 SHA-256 값이 같아야 합니다.
+두 SHA-256 값이 같으면 재현 빌드 검사를 통과합니다.
 
 ## 운영 서비스 주의
 
-`upload`를 운영 서비스에 실행하면 실제 초안과 공개 `/uploads/...` 파일이 생깁니다. 자동 테스트에 넣지 마세요.
+`upload`를 운영 서비스에 실행하면 실제 초안과 공개 `/uploads/...` 파일이 생깁니다. 자동 테스트에 `upload`를 넣지 않습니다.
 
-## 확인되지 않은 환경
+## 미검증 환경
 
-macOS와 Windows의 실제 GUI 흐름은 별도 확인이 필요합니다. Windows 공식 자산은 .NET 10을 포함하도록 구성됐으며, WebView2 Evergreen은 별도 런타임입니다. .NET 없는 새 Windows PC에서 실제 게시 자산 실행과 WebView2 유무별 동작은 아직 확인하지 않았습니다. 자세한 조건은 [Windows Studio 문서](studio-windows.md)를 참고하세요.
+- macOS와 Windows의 실제 GUI 흐름은 검증 기록이 없습니다.
+- Windows 공식 자산은 .NET 10을 포함합니다. WebView2 Evergreen은 별도 런타임입니다.
+- .NET이 없는 새 Windows PC에서의 게시 자산 실행과 WebView2 유무별 동작은 검증 기록이 없습니다.
+
+상세 조건은 [Windows Studio 문서](studio-windows.md)에 있습니다.

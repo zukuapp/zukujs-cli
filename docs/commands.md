@@ -1,6 +1,6 @@
 # 명령 참조
 
-`zuku`와 `zukujs`는 같은 명령입니다(`@zuku/cli` 소스 버전 0.3.1). 기존 명령에 `--json`을 붙이면 `zuku-command/1` 봉투로 출력합니다. 에이전트·제공자·Studio 명령과 현재 호환 경계는 [통합 CLI](unified-cli.md)에 있습니다.
+`zuku`와 `zukujs`는 같은 명령입니다(`@zuku/cli` 릴리스 v27.26102701, 패키지 버전 0.3.1). 기존 명령에 `--json`을 붙이면 `zuku-command/1` 봉투로 출력합니다. 에이전트·제공자·Studio 명령과 현재 호환 경계는 [통합 CLI](unified-cli.md)에 있습니다.
 
 ## 명령 요약
 
@@ -46,7 +46,7 @@ zukujs package <dir> [--format zwf|zip] [--output <file> | -o <file>] [--force]
 | `--output`, `-o` | `dist/<name>-<version>.<format>` | 출력 파일 경로 |
 | `--force` | 꺼짐 | 기존 출력 파일 덮어쓰기 |
 
-경로 정렬과 고정 타임스탬프로 같은 입력에서 같은 바이트를 만듭니다. 거부 규칙은 [프로젝트 작업 흐름](project-workflow.md#패키지-규칙)을 보세요.
+경로 정렬과 고정 타임스탬프로 같은 입력에서 같은 바이트를 만듭니다. 거부 규칙은 [프로젝트 작업 흐름](project-workflow.md#패키지-규칙)에 있습니다.
 
 ## upload
 
@@ -68,7 +68,7 @@ zukujs upload <dir | file.zwf | file.zip> [옵션]
 | `--verify` | 생성 후 소유자 권한으로 초안을 다시 조회해 확인 |
 
 - 디렉터리를 주면 `package`와 같은 코어로 패키지를 만든 뒤 업로드합니다. 메타데이터는 정규화된 `zukujs.json`에서 가져오고, 플래그가 있으면 플래그가 우선합니다.
-- `upload`는 공개(publish)하지 않습니다. 자세한 흐름은 [프로젝트 작업 흐름](project-workflow.md#upload-초안-생성)을 보세요.
+- `upload`는 공개(publish)하지 않습니다. 자세한 흐름은 [프로젝트 작업 흐름](project-workflow.md#upload-초안-생성)에 있습니다.
 
 ## status / diagnostics
 

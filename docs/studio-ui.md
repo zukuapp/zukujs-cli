@@ -120,15 +120,13 @@ preload or Core integration.
 
 ## Integration notes for root
 
-1. `main.mjs` imports `../../lib/agent-protocol/schema.mjs`. The packaged app must serve
+1. `client.mjs` imports `../../lib/agent-protocol/schema.mjs`. The packaged app must serve
    `studio/renderer/**` and that file from one origin that satisfies the page CSP
-   (`script-src 'self'`). `package.json#files` does not currently include `studio/`.
-2. `scripts/check-syntax.mjs` scans only `commands`, `lib` and `scripts`. Add `studio` if lint should cover the renderer.
-3. Assumed result shapes (all parsed defensively): list methods return arrays or
+   (`script-src 'self'`). `package.json#files` includes `studio/`.
+2. `scripts/check-syntax.mjs` scans only `commands`, `lib` and `scripts`. `npm run lint` does not cover the renderer.
+3. Expected result shapes (all parsed defensively): list methods return arrays or
    `{projects|sessions|providers|models|matches}`; `session.create` → `{sessionId}`;
    `project.read` → `{content, sha256, encoding?}`; `project.patch` → `{sha256}`;
-   `game.preview` → `{previewHandle}`; `hello` → `{protocolVersion}`. Today
-   `projectPublicResult` strips `discovery`, `envVar` and `missingConfiguration`, so
-   those appear as unknown.
-4. No `lib/agent-protocol/client.mjs` exists yet. When it lands, `client.mjs` can delegate to it as long as the bridge contract above stays the same.
+   `game.preview` → `{previewHandle}`; `hello` → `{protocolVersion}`.
+4. `studio/renderer/client.mjs` does not use `lib/agent-protocol/client.mjs`. It can delegate to it as long as the bridge contract above stays the same.
 5. Main must check `auth.request.experimental` and `session.input.experimental` against Core policy. The renderer flag is only the user's opt-in, not an authority.

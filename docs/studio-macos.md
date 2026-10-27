@@ -16,12 +16,15 @@ a child process running the shared typed stdio host:
 involved and no command string is built. `NODE_*`, `DYLD_*` and `npm_*` variables are
 removed from the child environment.
 
-> **Verification status.** The Swift sources, `build.sh`, the self-tests and the
-> `.app` layout were written for Xcode on macOS, but **they have not been compiled or
-> run yet**. The development host was Linux with no Swift toolchain. On Linux, only
-> the JavaScript admission codec and the source-level consistency checks were run (see
-> [Checks](#checks)). Do not treat any macOS GUI, build, signing or LaunchServices
-> behaviour as verified until `build.sh` has run on a Mac.
+Verification status:
+
+- CI (`.github/workflows/studio-platform.yml`) compiles the shell and runs the native
+  and stdio self-tests on `darwin-x64` and `darwin-arm64` runners. The recorded run is
+  listed in [verification.md](verification.md).
+- On Linux, only the JavaScript admission codec and the source-level consistency checks
+  run (see [Checks](#checks)).
+- macOS GUI, distribution signing and LaunchServices behaviour have no verification
+  record.
 
 ## Layout
 

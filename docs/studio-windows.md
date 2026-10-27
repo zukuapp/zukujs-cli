@@ -29,6 +29,10 @@ configuration, credentials and sessions. There is no Electron and no second Node
 Run `build.ps1` on Windows to do the rest. A Linux job can also run the Core test
 runner and compile the WPF project (`EnableWindowsTargeting`), but it cannot run it.
 
+The table above records the 2026-10-04 Linux host. The later Windows x64 CI run for
+commit `17246de` compiled the shell and passed its native self-tests; see
+[verification.md](verification.md). That run does not cover the GUI.
+
 ## Runtime choice and installer contract
 
 - **.NET 10**, `net10.0-windows`, WPF. Official `win-x64` and `win-arm64` assets

@@ -11,7 +11,7 @@ make check
 ./build/zuku-studio
 ```
 
-개발 빌드에는 C11 컴파일러, `pkg-config`, GTK3·WebKitGTK 4.1·JavaScriptCoreGTK 4.1·GIO 개발 파일이 필요합니다. 다른 관리용 Node를 사용한다면 `make NODE_EXECUTABLE=/absolute/path/to/node`로 빌드할 수 있습니다. 개발 소스 실행에는 `--managed-node /absolute/path/to/node`를 지원합니다. 설치된 전체 Studio에서는 외부 Node 지정이 허용되지 않습니다. 화면에서 실행 경로나 명령 인수를 지정할 수는 없습니다.
+개발 빌드에는 C11 컴파일러, `pkg-config`, GTK3·WebKitGTK 4.1·JavaScriptCoreGTK 4.1·GIO 개발 파일이 필요합니다. 다른 관리용 Node는 `make NODE_EXECUTABLE=/absolute/path/to/node`로 지정합니다. 개발 소스 실행은 `--managed-node /absolute/path/to/node`를 지원합니다. 설치된 전체 Studio는 외부 Node 지정을 거부합니다. 화면에서는 실행 경로나 명령 인수를 지정하지 않습니다.
 
 프로젝트 열기는 운영체제의 폴더 선택 창에서 직접 승인합니다. 선택한 경로는 네이티브 연결 프로세스를 거쳐 공통 코어에 전달됩니다. 화면에는 프로젝트 이름과 불투명한 프로젝트 식별자만 반환합니다. 사용자 홈 전체와 인증 설정 폴더를 프로젝트로 선택할 수 없습니다.
 

@@ -1,6 +1,6 @@
 # 프로젝트 작업 흐름
 
-`create` → `validate` → `package`는 로컬에서만 동작합니다. `upload`는 패키지를 올리고 **초안** JUMP 콘텐츠를 만듭니다. 공개(publish)는 CLI가 하지 않는 별도 동작입니다.
+`create` → `validate` → `package`는 로컬에서만 동작합니다. `upload`는 패키지를 올리고 초안 JUMP 콘텐츠를 만듭니다. 공개(publish)는 CLI가 하지 않는 별도 동작입니다.
 
 `validate`, `package`, `upload`는 같은 코어(`checkProject`, `inspectProject`, `inspectPackageFile`)를 공유하므로 세 명령의 검사 결과가 일치합니다.
 
@@ -97,13 +97,13 @@ zukujs upload dist/game.zwf --title "Catch Game" --platform pc,mobile --tag arca
 ### 재시도와 영수증
 
 - 두 요청은 원자적이지 않으며 서버에 멱등 키·롤백 엔드포인트가 없습니다. CLI는 변경 요청을 자동으로 재시도하지 않습니다.
-- 결과가 모호한 경우(5xx, 408, 전송 실패)는 재시도하지 않고 그 결과를 영수증에 기록합니다. 다시 실행하기 전에 초안이 이미 생겼는지 확인하세요.
+- 결과가 모호한 경우(5xx, 408, 전송 실패)는 재시도하지 않고 그 결과를 영수증에 기록합니다. 다시 실행하기 전에 초안이 이미 생겼는지 확인합니다.
 - 영수증은 기본 `.zukujs/receipts`(또는 `--receipt-dir`)에 현재 사용자 소유, 권한 `0600` 파일로 저장합니다. 정리된 결과만 담고 토큰·자격 증명·개인화된 전체 응답은 담지 않습니다.
-- 프로젝트를 저장소에 올린다면 `.zukujs/`를 커밋하지 마세요.
+- 프로젝트를 저장소에 올릴 때 `.zukujs/`는 커밋하지 않습니다.
 
 ### 오류
 
-HTTP 상태와 검증된 API 오류 코드를 그대로 보고합니다. 주요 코드: 400 `BAD_REQUEST`/`UNSAFE_PACKAGE`/`INVALID_PACKAGE`, 401 `UNAUTHORIZED`, 403 `ACCOUNT_SUSPENDED`/`GAME_UPLOAD_UNSUPPORTED`/`CSRF_REJECTED`, 413 `PAYLOAD_TOO_LARGE`, 415 `UNSUPPORTED_MEDIA_TYPE`, 422 `VALIDATION_ERROR`/`MALWARE_DETECTED`, 500 `INTERNAL_ERROR`, 503 `STORAGE_UNAVAILABLE`/`UPLOAD_UNAVAILABLE`. 모든 422를 같은 원인으로 가정하지 마세요.
+HTTP 상태와 검증된 API 오류 코드를 그대로 보고합니다. 주요 코드: 400 `BAD_REQUEST`/`UNSAFE_PACKAGE`/`INVALID_PACKAGE`, 401 `UNAUTHORIZED`, 403 `ACCOUNT_SUSPENDED`/`GAME_UPLOAD_UNSUPPORTED`/`CSRF_REJECTED`, 413 `PAYLOAD_TOO_LARGE`, 415 `UNSUPPORTED_MEDIA_TYPE`, 422 `VALIDATION_ERROR`/`MALWARE_DETECTED`, 500 `INTERNAL_ERROR`, 503 `STORAGE_UNAVAILABLE`/`UPLOAD_UNAVAILABLE`. 422 응답의 원인은 오류 코드로 구분합니다.
 
 ## 공개(publish)
 

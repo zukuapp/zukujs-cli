@@ -1,10 +1,10 @@
 # ZukuJS 게임 개발 에이전트 (`zukujs agent`)
 
-`zukujs agent`는 **로컬에서 실행되는** HTML5 게임 개발 에이전트입니다. 새 게임 요청은 설계 → 구조 → 구현 → 검증 → **실제 브라우저 플레이테스트** → 패키징까지 진행하고, `--yolo`를 붙이면 업로드와 **프로덕션 게시**까지 한 번에 끝냅니다. 기존 게임 폴더는 Core의 유지보수 작업으로 처리합니다([통합 CLI](unified-cli.md)). 이 문서는 CLI 0.3.1 기준입니다.
+`zukujs agent`는 로컬에서 실행되는 HTML5 게임 개발 에이전트입니다. 새 게임 요청은 설계 → 구조 → 구현 → 검증 → 실제 브라우저 플레이테스트 → 패키징까지 진행합니다. `--yolo`를 붙이면 업로드와 프로덕션 게시까지 한 번에 진행합니다. 기존 게임 폴더는 Core의 유지보수 작업으로 처리합니다([통합 CLI](unified-cli.md)). 이 문서는 릴리스 v27.26102701(패키지 버전 0.3.1) 기준입니다.
 
-- 로컬 CLI 전용 기능입니다. 호스팅된 웹/클라우드 추론 제공 여부는 정해지지 않았습니다.
-- 모델 연결(Codex OAuth)은 **Experimental**이며 ZukuJS의 **비공식(unofficial) 연동**입니다. Codex 자체가 비공식이라는 뜻이 아닙니다.
-- `version27` 프레임워크 식별자와 이 CLI 버전(0.3.1)은 서로 다른 값입니다.
+- 로컬 CLI 전용 기능입니다. 호스팅된 웹/클라우드 추론은 제공하지 않습니다.
+- 모델 연결(Codex OAuth)은 Experimental이며 ZukuJS의 비공식(unofficial) 연동입니다. Codex 자체가 비공식이라는 뜻이 아닙니다.
+- `version27` 프레임워크 식별자와 이 CLI의 패키지 버전(0.3.1)은 서로 다른 값입니다.
 
 ## 처음 한 번
 
@@ -28,7 +28,7 @@ zukujs agent --resume run_20261003120000_0123abcd [--yolo | --draft]       # 기
 | 옵션 | 의미 |
 | --- | --- |
 | `--name <name>` | 새 프로젝트 디렉터리 이름 (`[a-z0-9][a-z0-9_-]{0,63}`). 이미 있으면 모델 호출 전에 거부합니다. 생략하면 게임 제목에서 만들고, 겹치면 `-2` 같은 접미사를 붙입니다. |
-| `--model <id>` | 모델 ID를 제공자에 그대로 전달합니다. 생략하면 제공자 기본값. |
+| `--model <id>` | 모델 ID를 제공자에 그대로 전달합니다. 생략하면 제공자 기본값을 씁니다. |
 | `--yolo` | 게시까지 진행하는 사용자의 명시적 승인. 추가 확인 질문이 없습니다. |
 | `--draft` | 패키지 후 기존 `upload` 경로로 **초안**만 만듭니다. `--yolo`와 함께 쓸 수 없습니다. |
 | `--browser <절대경로>` | 설치된 Chromium 실행 파일을 플레이테스트에 사용합니다. |
@@ -45,7 +45,7 @@ zukujs agent --resume run_20261003120000_0123abcd [--yolo | --draft]       # 기
 2. **`--yolo`만**: 모델 토큰을 쓰기 전에 ZUKU 계정과 권한 있는 `GET /api/v1/oauth/deploy-quota`를 확인합니다. 남은 한도가 0이면 `DEPLOY_QUOTA_EXCEEDED`(+`retry_after`)로 즉시 끝나며 모델을 호출하지 않습니다.
 3. **실행 잠금**: `<cwd>/.zukujs/agent/run.lock`으로 같은 디렉터리의 동시 실행을 막습니다(`AGENT_BUSY`). 죽은 로컬 프로세스의 잠금은 한 번 회수합니다.
 4. **모델 단계** (도구 호출 없음, 스키마 검증된 JSON만): `design` → `architecture` → `implementation` → `playtest`(입력 스크립트) → `publish`(메타데이터). 각 단계는 필수 스킬 하나에 묶여 있습니다 — [game-skills.md](game-skills.md).
-5. **게이트**: 계획·구조·구현·스크립트·메타데이터를 코드가 검사합니다. 실패 코드를 피드백으로 한 번 더 요청할 수 있고, 그래도 실패하면 `AGENT_GATE_FAILED`. 경로 탈출·명령 실행·네트워크·비밀 값이 보이면 재시도 없이 `AGENT_ARTIFACT_UNSAFE`이며 아무것도 쓰지 않습니다.
+5. **게이트**: 계획·구조·구현·스크립트·메타데이터를 코드가 검사합니다. 실패하면 실패 코드를 피드백으로 넣어 한 번 더 요청하고, 그래도 실패하면 `AGENT_GATE_FAILED`로 끝납니다. 경로 탈출·명령 실행·네트워크·비밀 값이 보이면 재시도 없이 `AGENT_ARTIFACT_UNSAFE`이며 아무것도 쓰지 않습니다.
 6. **스테이징**: `.zukujs/agent/runs/<run_id>/staging/<name>`에 실제 `zukujs create` 스캐폴드를 만든 뒤 생성 파일을 `src/` 아래에만 씁니다(`O_EXCL|O_NOFOLLOW`). `zukujs.json`과 README는 CLI가 씁니다. 이어서 `zukujs validate`와 같은 `checkProject`/zwf 승인으로 검증합니다.
 7. **실제 플레이테스트**(아래). 실패하면 실패 코드와 함께 구현을 한 번 수정하고, 그래도 실패하면 편집 가능한 프로젝트만 남기고 **패키지·업로드·게시를 하지 않습니다**(`AGENT_PLAYTEST_FAILED`).
 8. **게시 정보 → 확정**: 메타데이터를 `zukujs.json`에 반영하고, 플레이테스트한 `src` 다이제스트가 그대로인지 확인한 뒤, 미리 비어 있는 상태로 확보한 `<cwd>/<name>`으로 한 번의 `rename`으로 옮깁니다. 기존 프로젝트는 절대 덮어쓰지 않습니다.
@@ -66,12 +66,12 @@ zukujs agent --resume run_20261003120000_0123abcd [--yolo | --draft]       # 기
 - 관찰 항목: 진입 페이지 로드, 페이지 오류·콘솔 오류·실패한 같은 출처 요청, DOM HUD/메뉴 존재와 가시성, `window.__zukuGame`(`zuku-hooks/1`) 상태를 **실제 키 입력 후** 읽은 값(menu → 시작 키 → running, tick 증가, HUD 텍스트 변화, `forceLoss()` 후 over + 게임 오버 메뉴 표시, 리셋 키 → running + tick 초기화), 두 스크린샷의 실제 픽셀 차이. 판정은 러너가 아닌 `evaluatePlaytest()`가 관찰값과 PNG 디코딩 결과로만 내립니다.
 - 플레이 중 스크린샷(960×540 PNG)이 썸네일이 되며 `.zukujs/agent/runs/<run_id>/thumbnail.png`(패키지 밖)에 SHA-256과 함께 저장되어 `deploy.run`에 전달됩니다.
 
-**브라우저 준비.** `--browser`가 없으면 `playwright-core`가 고정한 Chromium을 찾고, 없으면 그 패키지의 CLI(`node <playwright-core>/cli.js install chromium`)를 셸 없이, 출력 상한과 10분 제한을 두고 한 번 실행합니다(약 150MB 다운로드, 네트워크 필요). 설치가 막힌 환경에서는 `--browser /절대/경로/chrome`을 쓰세요. 브라우저를 쓸 수 없으면 편집 가능한 프로젝트는 남기되 패키지·게시는 하지 않습니다(`AGENT_PLAYTEST_UNAVAILABLE`/`AGENT_PLAYTEST_SANDBOX`). Linux에서 비특권 사용자 네임스페이스가 막힌 경우(일부 AppArmor 설정) Chromium 샌드박스가 시작되지 않을 수 있습니다.
+**브라우저 준비.** `--browser`가 없으면 `playwright-core`가 고정한 Chromium을 찾고, 없으면 그 패키지의 CLI(`node <playwright-core>/cli.js install chromium`)를 셸 없이, 출력 상한과 10분 제한을 두고 한 번 실행합니다(약 150MB 다운로드, 네트워크 필요). 설치가 막힌 환경에서는 `--browser /절대/경로/chrome`을 지정합니다. 브라우저를 쓸 수 없으면 편집 가능한 프로젝트는 남기되 패키지·게시는 하지 않습니다(`AGENT_PLAYTEST_UNAVAILABLE`/`AGENT_PLAYTEST_SANDBOX`). Linux에서 비특권 사용자 네임스페이스를 막은 환경(일부 AppArmor 설정)에서는 Chromium 실행이 실패하며, 실행은 `AGENT_PLAYTEST_SANDBOX` 또는 `AGENT_PLAYTEST_UNAVAILABLE`로 끝납니다.
 
 ## 엔진
 
 - 기본 2D 엔진은 **Phaser**입니다. CLI 설치본에 `phaser` 패키지가 있을 때만 제공되며, `dist/phaser.min.js`와 라이선스를 프로젝트의 `src/vendor/`에 복사합니다. 게임은 CDN에 의존하지 않습니다.
-- 번들이 없거나 게임이 충분히 단순하면 `zukujs create`의 Canvas 스캐폴드 계열을 의도적으로 선택할 수 있고, 선택 이유가 영수증과 README에 남습니다.
+- 번들이 없거나 게임이 충분히 단순하면 `zukujs create`의 Canvas 스캐폴드 계열을 선택하며, 선택 이유를 영수증과 README에 남깁니다.
 - 어느 엔진이든 시뮬레이션 상태는 렌더러 밖(`simulation` 모듈)에 두고, 입력은 `KeyboardEvent.code` 매핑으로 명시하며, HUD·메뉴는 DOM입니다.
 
 ## `--yolo`, 한도와 복구

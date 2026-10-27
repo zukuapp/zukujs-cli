@@ -131,7 +131,7 @@ Agent Core의 직접 호출은 다음처럼 처리합니다.
 
 원본 보관은 수정보다 먼저 일어납니다. `ChangeJournal.write/patch`는 host 전용 `{ beforeWrite }` 훅을 받습니다. 이 훅은 모델 도구 입력의 일부가 아니며 runtime이 내부에서만 넘깁니다. 실행에서 경로를 처음 바꿀 때 훅은 `expected_sha256`과 일치한, inode를 확인한 원본 바이트를 받습니다. runtime은 이 바이트를 실행 store(`state.mjs createRunStore().backup`, 검증된 run 디렉터리에 0600 원자적 쓰기)를 통해 `.zukujs/agent/runs/<run>/backup-NNN.bin`에 저장하고 SHA-256을 확인합니다. 이 과정은 프로젝트에 임시 파일을 만들기 전에 끝납니다. 보관이 실패하면 프로젝트에는 아무것도 쓰지 않습니다(`SCOPE_STATE_UNSAFE`, 보관 개수 한도는 `SCOPE_LIMIT` 관찰). 마지막 `rename` 직전에는 파일이 여전히 보관한 바이트와 같은지 다시 확인합니다. 따라서 수정 후 영수증 기록이 실패하거나 프로세스가 중단되어도 원본 해시와 같은 backup은 run 디렉터리에 남아 있습니다. 새로 만든 파일은 원본이 없으므로 backup을 만들지 않습니다. 같은 경로를 다시 고쳐도 첫 원본만 보관합니다.
 
-알려진 한계: `lib/agent/state.mjs writeAtomic`은 임시 파일과 디렉터리를 fsync하지 않습니다. 이 모듈의 소유자가 아니므로 이 서비스는 수정하지 않았습니다. 따라서 OS 크래시가 나면 backup이 page cache에만 있었을 수 있습니다. 순서(보관 완료 → 수정)는 보장하지만 전원 손실 내구성은 root가 `writeAtomic`에 fsync를 추가해야 완성됩니다.
+알려진 한계: `lib/agent/state.mjs writeAtomic`은 임시 파일과 디렉터리를 fsync하지 않습니다. 이 서비스는 해당 모듈을 수정하지 않습니다. 순서(보관 완료 → 수정)는 보장하지만 전원 손실 내구성은 보장하지 않습니다. OS 크래시 시점에 page cache에만 있던 backup은 디스크에 남지 않습니다. 전원 손실 내구성을 확보하려면 root가 `writeAtomic`에 fsync를 추가해야 합니다.
 
 실패나 취소 시에는 현재 바이트가 이 실행이 쓴 바이트와 같은 파일만 되돌립니다. 다른 쪽이 바꾼 파일은 건드리지 않고 `rollback.conflicts`에 남깁니다. 검토용 diff는 항상 보존합니다.
 
@@ -148,7 +148,7 @@ Agent Core의 직접 호출은 다음처럼 처리합니다.
 - **한도**: 120초가 지나면 프로세스 그룹에 SIGKILL을 보냅니다. 출력은 스트림당 64 KiB만 보관하고, 합계 8 MiB를 넘으면 종료합니다. `/usr/bin/prlimit`이 있으면 nproc·nofile·fsize·core 한도를 겁니다. abort signal이 오면 즉시 종료합니다.
 - **명령 형식**:
   - `node-test`: `tests/`·`test/`의 `*.test.{mjs,cjs,js}`를 `node --test`로 실행합니다.
-  - `tsc-check`: 로컬 `node_modules/typescript`와 `tsconfig.json`이 있을 때 사용할 수 있습니다.
+  - `tsc-check`: 로컬 `node_modules/typescript`와 `tsconfig.json`이 있을 때만 사용합니다.
   - root 선언 `{ id, kind, file, args }`: 프로그램은 항상 신뢰된 Node 바이너리입니다. `--eval`, `--import`, `--require`, `--loader`, `--env-file`, `--inspect`, `-e`, `-r` 등의 인수와 비공개 파일은 거부합니다.
 - `passed`는 host가 관찰한 값입니다. 종료 코드 0이고 시간 초과·시그널·출력 초과가 없어야 참입니다. 출력은 줄 단위로 마스킹해 `build.output`으로 실시간 전송합니다.
 
@@ -156,7 +156,7 @@ Agent Core의 직접 호출은 다음처럼 처리합니다.
 
 | 스테이지 | 스키마 | `maxOutputBytes` |
 | --- | --- | --- |
-| `scope.plan` | 요약·목적·아키텍처·검증 계획(참고용)·단계 | 98,304 |
+| `scope.plan` | 요약·목적·아키텍처·검증 계획(정보용, 검증은 host가 결정·실행)·단계 | 98,304 |
 | `scope.act` | `{ actions: [{ tool, input_json }], done }`(행동 최대 4개) | 1,600,000 |
 
 - `outputSchema`는 표준 JSON Schema입니다. 모든 객체가 닫혀 있고 모든 속성이 `required`입니다. `pattern`, `$ref`, `oneOf`, `anyOf`, `format`을 쓰지 않으므로 공유 공급자 승인(`lib/provider-system/stage-schema.mjs`, 게임 패턴 허용 목록)을 그대로 통과합니다. 모듈을 불러올 때 이를 검사하며, 테스트는 공유 승인 함수로도 확인합니다.
@@ -245,10 +245,10 @@ Agent Core의 직접 호출은 다음처럼 처리합니다.
 Agent Core(`lib/agent-core/index.mjs`)는 이미 이 모듈을 기본으로 불러옵니다(`classifyWorkspace`, `admitGameRequest`, `createScopedToolRuntime`, `runScopedGameAgent`). 이 서비스는 해당 파일을 수정하지 않았습니다. root가 연결할 항목:
 
 1. **검증 증거**: `createAgentCore({ verifyResult: verifyScopedResult })`. 연결하지 않으면 scoped 실행도 기존 `verifyLegacyResult`만 거치므로 공개 결과가 `verified: false`로 표시됩니다.
-2. **YOLO 플레이테스트**: `agentContext.playtest = ({ root, snapshot, signal }) => ({ passed, thumbnail: PNG bytes, observations })`. 기존 `createBrowserPlaytest().run`은 새 게임 계획(`plan`/`script`, `__zukuGame` 훅)이 필요하므로 그대로 넘기지 마세요. 함수가 아니면 무시하고 YOLO를 막습니다.
-3. **빌드 형식**: 프로젝트별 빌드 스크립트는 `agentContext.forms`, `toolContext.forms`로 `{ id, kind, file, args }` 형식으로 선언해야 쓸 수 있습니다.
-4. **공식 문서 원본**: URL이 확정되면 `docs.sources`로 주입하세요. 기본값은 패키지에 포함된 문서만 씁니다.
-5. **draft 업로드**: 기존 `commands/upload.mjs` 경로를 지연 로드합니다. 테스트에서는 `context.upload`로 대체할 수 있습니다.
+2. **YOLO 플레이테스트**: `agentContext.playtest = ({ root, snapshot, signal }) => ({ passed, thumbnail: PNG bytes, observations })`. 기존 `createBrowserPlaytest().run`은 새 게임 계획(`plan`/`script`, `__zukuGame` 훅)이 필요하므로 그대로 넘기지 않습니다. 함수가 아니면 무시하고 YOLO를 막습니다.
+3. **빌드 형식**: 프로젝트별 빌드 스크립트는 `agentContext.forms`, `toolContext.forms`에 `{ id, kind, file, args }` 형식으로 선언한 것만 실행합니다.
+4. **공식 문서 원본**: 기본값은 패키지에 포함된 문서만 씁니다. 추가 원본은 `docs.sources`로 주입합니다.
+5. **draft 업로드**: 기존 `commands/upload.mjs` 경로를 지연 로드합니다. 테스트는 `context.upload`로 이 경로를 대체합니다.
 
 ## 10. 테스트 범위
 

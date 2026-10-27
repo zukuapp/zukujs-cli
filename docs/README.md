@@ -1,6 +1,6 @@
 # @zuku/cli 문서
 
-ZUKU 통합 게임 개발 도구 `@zuku/cli`(소스 버전 0.3.1)의 문서입니다. `zuku`와 기존 `zukujs`는 같은 CLI와 Agent Core를 실행합니다. 이 저장소 `zukuapp/zukujs-cli`가 소스입니다.
+ZUKU 통합 게임 개발 도구 `@zuku/cli`의 문서입니다. 릴리스 버전은 v27.26102701이며 npm 패키지 버전은 0.3.1입니다. `zuku`와 기존 `zukujs`는 같은 CLI와 Agent Core를 실행합니다. 이 저장소 `zukuapp/zukujs-cli`가 소스입니다.
 
 | 문서 | 내용 |
 | --- | --- |
@@ -19,7 +19,7 @@ ZUKU 통합 게임 개발 도구 `@zuku/cli`(소스 버전 0.3.1)의 문서입�
 ## 상태 요약
 
 - 기존 `create`, `validate`, `package`, `upload`와 프레임워크 명령을 유지하며, `agent`, `init`, `chat`, `test`, `run`, `studio`, `doctor`, `provider`, `model`, `auth`, `login`, `account`, `deploy`를 제공합니다.
-- `upload`는 **초안**을 만듭니다. `agent --yolo`와 `deploy --yolo`는 계정별 서버 한도에 따라 실제 공개 배포를 요청합니다.
-- 0.3.1은 npm 배포 후보입니다. 게시 확인 전에는 소스 체크아웃에서 실행합니다.
+- `upload`는 초안을 만듭니다. `agent --yolo`와 `deploy --yolo`는 계정별 서버 한도에 따라 실제 공개 배포를 요청합니다.
+- npm 패키지 0.3.1은 배포 후보입니다. npm 게시 전에는 소스 체크아웃에서 실행합니다.
 
 ZukuJS 프레임워크 문서는 [`zukuapp/zukujs`](https://github.com/zukuapp/zukujs)의 `ZUKUJS.md`와 `docs/00-zukujs/`에 있습니다.

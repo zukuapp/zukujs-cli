@@ -210,17 +210,17 @@ vendor responses (Kilo recordings) through the real adapter over loopback,
 | Cloudflare AI Gateway | openai-chat | api-key `CLOUDFLARE_API_TOKEN` → `cf-aig-authorization` | none | yes | F R | requires-config |
 | Codex (ChatGPT account) | codex | own-client OAuth **(exp!)** | configured | JSON stages only | F (wrapper) | experimental-opt-in |
 
-"Shared codec" rows reuse the fully tested OpenAI Chat codec; their vendor-specific
-deviations were not separately exercised. Discovery is marked `none` wherever a
-current list endpoint could not be verified — those providers use user-configured
-model IDs and never a fabricated catalog.
+"Shared codec" rows reuse the tested OpenAI Chat codec. Tests do not exercise their
+vendor-specific deviations separately. Discovery is `none` for providers whose list endpoint is not covered by the
+verification sources (section 4). Those providers use user-configured model IDs
+and never a fabricated catalog.
 
 Evaluated from the Kilo inventory but **not** added: GitHub Copilot and GitLab (no
 official API-key route; no invented OAuth), Kilo Gateway (Kilo's own account),
 Cohere (needs its native v2 chat protocol for parity), Baseten/MiniMax/Moonshot/Z.ai
-(not requested; trivially addable as OpenAI-compatible profiles once verified),
+(not requested; addable as OpenAI-compatible profiles after contract review),
 Vertex partner models (Anthropic `rawPredict`, different wire), Azure Entra ID (needs
-`@azure/identity`). Bedrock API keys are not wired as an explicit method; note that the
+`@azure/identity`). Bedrock API keys are not wired as an explicit method. The
 official SDK itself honours `AWS_BEARER_TOKEN_BEDROCK` when present in the process
 environment (AWS-documented behaviour inside the selected `cloud-chain`).
 
