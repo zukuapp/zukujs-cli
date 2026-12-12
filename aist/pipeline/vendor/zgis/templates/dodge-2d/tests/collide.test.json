@@ -1,0 +1,8 @@
+{
+  "name": "touching the block ends the game with a sound",
+  "state": { "x": 11 },
+  "ticks": [
+    { "inputs": [0, 0, 0, 0, 52], "expect": { "state": { "over": 1 }, "sounds": ["hit"] } },
+    { "inputs": [0, 0, 0, 0, 53], "expect": { "state": { "over": 1, "x": 11 }, "sounds": [] } }
+  ]
+}

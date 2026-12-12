@@ -1,0 +1,8 @@
+{
+  "name": "one emit per second",
+  "ticks": [
+    { "inputs": [0], "expect": { "emits": [[1, 0]], "return": 0 } },
+    { "inputs": [30], "expect": { "emits": [], "return": 30 } },
+    { "inputs": [120], "expect": { "emits": [[1, 2]], "return": 120 } }
+  ]
+}

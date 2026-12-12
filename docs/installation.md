@@ -10,11 +10,11 @@
 curl 또는 wget으로 설치 도구를 받은 뒤 Bash에서 실행합니다.
 
 ```sh
-curl -fsSL --proto '=https' --tlsv1.2 https://zuzunza.com/install.sh -o install-zukujs.sh && bash install-zukujs.sh
+curl -fsSL --proto '=https' --tlsv1.2 https://git.zuku.kr/cli/0.4.0/install.sh -o install-zukujs.sh && bash install-zukujs.sh
 ```
 
 ```sh
-wget --https-only -O install-zukujs.sh https://zuzunza.com/install.sh && bash install-zukujs.sh
+wget --https-only -O install-zukujs.sh https://git.zuku.kr/cli/0.4.0/install.sh && bash install-zukujs.sh
 ```
 
 기본 설치 경로는 `~/.local/share/zukujs`, 실행 파일은
@@ -31,10 +31,12 @@ zuku --version
 
 ## Windows PowerShell
 
+Windows에서는 오프라인 예제와 기존 게임 도구를 사용할 수 있습니다. ChatGPT 로그인은 macOS와 Linux에서 지원합니다.
+
 PowerShell의 `irm`(`Invoke-RestMethod`)으로 설치 도구를 실행합니다.
 
 ```powershell
-& ([scriptblock]::Create((irm 'https://zuzunza.com/install.ps1')))
+& ([scriptblock]::Create((irm 'https://git.zuku.kr/cli/0.4.0/install.ps1')))
 zuku --version
 ```
 
@@ -49,7 +51,7 @@ zuku --version
 | Bash | PowerShell | 설명 |
 | --- | --- | --- |
 | `--prefix /절대/경로` | `-Prefix 'C:\절대\경로'` | 사용자 소유 디렉터리에 설치하고 그 아래 `bin`에 실행 파일 생성 |
-| `--no-node` | `-NoNode` | CLI만 포함하는 릴리스에서 기존 Node.js 22 이상과 npm 사용 |
+| `--no-node` | `-NoNode` | CLI만 포함하는 릴리스에서 기존 Node.js 22.15 이상과 npm 사용 |
 | `--dry-run` | `-DryRun` | 다운로드·쓰기 없이 설치 계획 확인 |
 | `--help` | `-Help` | 옵션 안내 |
 
@@ -61,14 +63,14 @@ export PATH="$HOME/도구/ZukuJS CLI/bin:$PATH"
 ```
 
 ```powershell
-& ([scriptblock]::Create((irm 'https://zuzunza.com/install.ps1'))) -Prefix "$env:LOCALAPPDATA\도구\ZukuJS CLI" -DryRun
+& ([scriptblock]::Create((irm 'https://git.zuku.kr/cli/0.4.0/install.ps1'))) -Prefix "$env:LOCALAPPDATA\도구\ZukuJS CLI" -DryRun
 ```
 
 Linux/macOS x64·arm64와 Windows x64·arm64를 대상으로 합니다.
 Studio를 포함하는 릴리스는 CLI·공유 Agent Core·Studio가 공식 Node.js
 22.22.3 런타임 하나를 함께 사용하도록 사용자 설치 디렉터리에 설치합니다.
 이 릴리스에서 `--no-node` 또는 `-NoNode`를 지정하면 설치 전에 오류를 표시합니다.
-CLI만 포함하는 이전 릴리스는 기존 Node.js 22 이상과 npm을 사용하며,
+CLI만 포함하는 이전 릴리스는 기존 Node.js 22.15 이상과 npm을 사용하며,
 없으면 고정된 공식 런타임을 함께 설치합니다.
 Linux에서 공식 Node.js 바이너리를 실행할 수 있는 시스템 환경이 필요합니다.
 

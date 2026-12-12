@@ -1,5 +1,7 @@
 # 명령 참조
 
+[로컬 Aist와 ChatGPT 로그인 사용법](../aist/README.md)
+
 `zuku`와 `zukujs`는 같은 명령입니다. 아래 명령에 `--json`을 붙이면 `zuku-command/1` 봉투로 출력합니다. 에이전트·제공자·Studio 명령은 [통합 CLI](unified-cli.md)에 있습니다.
 
 ## 명령 요약

@@ -1,0 +1,83 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://docs.zuzunza.com/schemas/27.261207.3/zgis.test.schema.json",
+  "title": "ZGIS tick test",
+  "description": "A tick test for zgis test. VM variables start fresh on every tick. State slot values declared in zgis.config.json carry over to the next tick. Each tick lists the input slot values and the expected emits, return value, state values and/or sounds.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["name", "ticks"],
+  "properties": {
+    "$schema": { "type": "string" },
+    "name": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 200,
+      "description": "Test name shown in the zgis test report."
+    },
+    "state": {
+      "type": "object",
+      "additionalProperties": { "type": "integer", "minimum": -2147483648, "maximum": 2147483647 },
+      "description": "Start values for state slots by name, for example a saved best score. Projects with state slots only."
+    },
+    "ticks": {
+      "type": "array",
+      "minItems": 1,
+      "maxItems": 10000,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["expect"],
+        "properties": {
+          "inputs": {
+            "type": "array",
+            "maxItems": 64,
+            "default": [],
+            "items": { "type": "integer", "minimum": -2147483648, "maximum": 2147483647 },
+            "description": "Input slot values for this tick, read with input(slot). Write the player slots only; the test fills the state slots. frame and time.ms are used as written."
+          },
+          "repeat": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 10000,
+            "default": 1,
+            "description": "Run this tick n times with the same inputs and compare expect after the last one. All repeats of a test add up to at most 10000 ticks. Projects with state slots only."
+          },
+          "expect": {
+            "type": "object",
+            "additionalProperties": false,
+            "minProperties": 1,
+            "properties": {
+              "emits": {
+                "type": "array",
+                "maxItems": 256,
+                "items": {
+                  "type": "array",
+                  "minItems": 2,
+                  "maxItems": 2,
+                  "items": { "type": "integer", "minimum": -2147483648, "maximum": 2147483647 }
+                },
+                "description": "Expected emit(channel, value) calls in order, as [channel, value] pairs."
+              },
+              "return": {
+                "type": "integer",
+                "minimum": -2147483648,
+                "maximum": 2147483647,
+                "description": "Expected return value of main."
+              },
+              "state": {
+                "type": "object",
+                "additionalProperties": { "type": "integer", "minimum": -2147483648, "maximum": 2147483647 },
+                "description": "Expected state slot values after the tick. Only the slots listed here are compared."
+              },
+              "sounds": {
+                "type": "array",
+                "items": { "type": "string" },
+                "description": "Sounds that play on this tick, in the order of the sound bindings. An empty list means no sound."
+              }
+            }
+          }
+        }
+      }
+    }
+  }
+}

@@ -2,7 +2,7 @@
 
 `zuku`와 `zukujs`는 같은 `index.mjs`를 실행하는 같은 CLI입니다. 두 이름은 같은 Agent Core, 같은 제공자 설정(`~/.config/zukujs/providers`), 같은 인증 저장소, 같은 세션 기록을 씁니다.
 
-CLI 명령은 Agent Core의 얇은 앞문입니다. 에이전트 루프, 세션 저장소, 제공자 설정, 자격 증명 저장소는 Agent Core와 그 안의 기존 ProviderRuntime만 가집니다. 연결 코드는 `lib/cli-core-runtime.mjs` 한 곳에 있고, 전송·투영만 합니다.
+[로컬 Aist](../aist/README.md)는 별도 프로세스에서 실행하며 ChatGPT 인증과 사용량을 이 기기에서 처리합니다. 기존 게임 명령은 Agent Core에 연결합니다. 에이전트 루프, 세션 저장소, 제공자 설정, 자격 증명 저장소는 Agent Core와 그 안의 기존 ProviderRuntime만 가집니다. 연결 코드는 `lib/cli-core-runtime.mjs` 한 곳에 있고, 전송·투영만 합니다.
 
 ## 연결
 
@@ -22,7 +22,7 @@ CLI 명령은 Agent Core의 얇은 앞문입니다. 에이전트 루프, 세션 
 | `test` | Core의 선언된 테스트(`game.test`, OS 샌드박스). |
 | `build` | 설치된 ZukuJS 프레임워크가 있으면 항상 프레임워크로 넘깁니다. 프레임워크가 없고 현재 폴더가 실제 ZUKU 게임으로 분류될 때만 Core `game.build`를 실행합니다. 그 밖은 기존처럼 `FRAMEWORK_UNAVAILABLE`입니다. |
 | `run [--port n] [--once]` | Core `game.run` 스냅샷을 읽기 전용 미리보기로 127.0.0.1에서 제공합니다. `--once`는 미리보기 정보만 반환합니다. |
-| `studio [--port n]` | 공식 로컬 브라우저 화면(`https://ai.zuzunza.com`)이 쓰는 Browser Adapter를 127.0.0.1:43127에서 시작합니다. 페어링·세션 이어받기·브라우저 인증 요청은 이 터미널에서만 승인합니다. |
+| `studio [--port n]` | 공식 로컬 브라우저 화면(`https://aist.zuku.kr/local`)이 쓰는 Browser Adapter를 127.0.0.1:43127에서 시작합니다. 페어링·세션 이어받기·브라우저 인증 요청은 이 터미널에서만 승인합니다. |
 | `doctor [--no-start]` | CLI·Core·활성 제공자/모델·인증 상태(메타데이터만)·프레임워크·작업 폴더 분류 보고. |
 | `provider`, `model`, `auth` | Core 디스패치로 실행합니다. |
 

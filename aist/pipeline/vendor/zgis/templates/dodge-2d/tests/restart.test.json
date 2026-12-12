@@ -1,0 +1,9 @@
+{
+  "name": "after the game ends, release and press a key to play again",
+  "state": { "x": 40, "score": 5, "best": 5, "over": 1, "held": 1 },
+  "ticks": [
+    { "inputs": [0, 1, 0, 0, 10], "expect": { "state": { "over": 1, "x": 40 } } },
+    { "inputs": [0, 0, 0, 0, 11], "expect": { "state": { "over": 1, "held": 0 } } },
+    { "inputs": [0, 1, 0, 0, 12], "expect": { "state": { "over": 0, "score": 0, "x": 152, "best": 5 } } }
+  ]
+}

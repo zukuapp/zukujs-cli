@@ -1,0 +1,51 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://docs.zuzunza.com/schemas/27.261207.3/zgis.stage.schema.json",
+  "title": "ZGIS 2D stage (stage.json)",
+  "description": "A 2D stage of colored rectangles. Bindings move a rectangle to the value of an emit channel on every tick.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["width", "height", "background", "rectangles"],
+  "properties": {
+    "$schema": { "type": "string" },
+    "width": { "type": "integer", "minimum": 1, "maximum": 2048, "description": "Stage width in pixels." },
+    "height": { "type": "integer", "minimum": 1, "maximum": 2048, "description": "Stage height in pixels." },
+    "background": { "$ref": "#/$defs/color" },
+    "rectangles": {
+      "type": "array", "maxItems": 512,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["x", "y", "width", "height", "color"],
+        "properties": {
+          "x": { "type": "integer", "minimum": -2048, "maximum": 2048 },
+          "y": { "type": "integer", "minimum": -2048, "maximum": 2048 },
+          "width": { "type": "integer", "minimum": 1, "maximum": 2048 },
+          "height": { "type": "integer", "minimum": 1, "maximum": 2048 },
+          "color": { "$ref": "#/$defs/color" }
+        }
+      }
+    },
+    "bindings": {
+      "type": "array", "maxItems": 256, "default": [],
+      "description": "Each binding sets one rectangle coordinate to the value of an emit channel. The x and y origin is the top-left corner.",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["channel", "rectangle", "axis"],
+        "properties": {
+          "channel": { "type": "integer", "minimum": 0, "maximum": 255, "description": "Emit channel. Each channel drives one binding." },
+          "rectangle": { "type": "integer", "minimum": 0, "description": "Index into rectangles." },
+          "axis": { "enum": ["x", "y"] }
+        }
+      }
+    }
+  },
+  "$defs": {
+    "color": {
+      "type": "array", "minItems": 3, "maxItems": 3,
+      "items": { "type": "number", "minimum": 0, "maximum": 1 },
+      "description": "Red, green and blue from 0 to 1."
+    }
+  }
+}

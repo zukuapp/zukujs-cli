@@ -11,7 +11,7 @@ import { createArchive } from '../../platform-build/archive.mjs';
 import { SHARED_PAYLOAD } from '../../platform-build/matrix.mjs';
 
 const cli = path.resolve(import.meta.dirname, '../../..'), sha = bytes => crypto.createHash('sha256').update(bytes).digest('hex');
-const work = await fs.mkdtemp(path.join(os.tmpdir(), 'zuku-native-installer-'));
+const work = await fs.realpath(await fs.mkdtemp(path.join(os.tmpdir(), 'zuku-native-installer-')));
 test.after(() => fs.rm(work, { recursive: true, force: true }));
 const version = '0.3.0', platform = 'linux-x64', commit = 'a'.repeat(40);
 const packageRoot = path.join(work, 'package'); await fs.mkdir(packageRoot);
@@ -95,7 +95,11 @@ test('rendered full Bash install and second-alias rollback preserve both aliases
   source = source.replace('NODE_OPTIONS=\'\' "$zuku_node" "$zuku_work/native-helper.mjs" download "$zuku_work/contract.json" "$zuku_platform" "$zuku_work/studio.archive"', `cp -- ${quote(nativeFile)} "$zuku_work/studio.archive"`);
   await fs.writeFile(script, source);
   const prefix = path.join(work, 'full 설치 prefix'), home = path.join(work, 'isolated-home'); await fs.mkdir(home);
-  const run = (file, args = []) => spawnSync('bash', [file, '--prefix', prefix, ...args], { env: { ...process.env, HOME: home, NODE_OPTIONS: '' }, encoding: 'utf8' });
+  // Match the synthetic Linux asset even when CI runs on macOS or ARM.
+  const fakeBin = path.join(work, 'linux-fixture-bin');
+  await fs.mkdir(fakeBin);
+  await fs.writeFile(path.join(fakeBin, 'uname'), '#!/bin/sh\ncase "$1" in -s) echo Linux;; -m) echo x86_64;; *) exit 77;; esac\n', { mode: 0o755 });
+  const run = (file, args = []) => spawnSync('bash', [file, '--prefix', prefix, ...args], { env: { ...process.env, HOME: home, PATH: `${fakeBin}:${process.env.PATH}`, NODE_OPTIONS: '' }, encoding: 'utf8' });
   assert.notEqual(run(script, ['--no-node']).status, 0); assert.equal(await fs.stat(prefix).then(() => true, () => false), false);
   const installed = run(script); assert.equal(installed.status, 0, installed.stderr);
   const launchers = ['zuku', 'zukujs'].map(alias => path.join(prefix, 'bin', alias)), before = await Promise.all(launchers.map(file => fs.readFile(file)));

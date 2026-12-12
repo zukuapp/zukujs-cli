@@ -7,7 +7,7 @@ async function collect(dir) {
     else if (entry.isFile() && entry.name.endsWith('.mjs')) source.push(`${dir}/${entry.name}`);
   }
 }
-for (const dir of ['commands', 'lib', 'scripts']) {
+for (const dir of ['commands', 'lib', 'scripts', 'aist']) {
   await collect(dir);
 }
 for (const file of source) {

@@ -1,0 +1,8 @@
+{
+  "name": "the best score grows with the score and stays after a new game",
+  "state": { "score": 9, "best": 9 },
+  "ticks": [
+    { "inputs": [0, 0, 0, 0, 59], "expect": { "state": { "score": 10, "best": 10 } } },
+    { "inputs": [0, 0, 0, 0, 60], "repeat": 5, "expect": { "state": { "score": 10, "best": 10 } } }
+  ]
+}

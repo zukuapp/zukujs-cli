@@ -1,5 +1,12 @@
 # 변경 이력
 
+## 0.4.0 · 2026-12-12
+
+- `zuku aist web`으로 로컬 창에서 새 ZGIS 게임을 생성하고 실행할 수 있습니다.
+- macOS와 Linux에서 ChatGPT로 로그인하고 요청별로 모델과 사용량을 확인할 수 있습니다.
+- `zuku studio`에서 aist.zuku.kr의 연결 요청을 승인할 수 있습니다.
+- Linux와 macOS에서 Bash로 설치할 수 있습니다.
+
 ## v27.26102701 - 2026-10-27
 
 - 문서: Studio 렌더러·macOS·Windows 검증 상태 설명을 소스에 맞게 고쳤습니다.

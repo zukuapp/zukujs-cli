@@ -1,0 +1,208 @@
+{
+  "schema": "zgis-public-surface/1",
+  "package": "@zuku/zgis",
+  "bin": [
+    "zgis"
+  ],
+  "exports": {
+    "./compiler": [
+      "CompileError",
+      "ProjectError",
+      "buildProject",
+      "compile",
+      "prepareProject",
+      "readProjectConfig"
+    ],
+    "./package": [
+      "PackageError",
+      "buildPackage",
+      "openHttpPackageSource",
+      "openPackage",
+      "openPackageSource",
+      "readProjectDirectory"
+    ],
+    "./world": [
+      "Scene",
+      "World"
+    ],
+    "./web": [
+      "openWebGame",
+      "openWebPlaySession",
+      "readWebStage",
+      "webStageProfile"
+    ],
+    "./node": [
+      "FUEL_PER_TICK",
+      "MAX_FUEL_PER_TICK",
+      "VmError",
+      "openPackagedVm",
+      "openVm",
+      "readVmWasm"
+    ]
+  },
+  "cli": {
+    "globalOptions": [
+      "--json",
+      "--cwd",
+      "--help",
+      "--version"
+    ],
+    "commands": [
+      {
+        "name": "create",
+        "args": [
+          "<dir>"
+        ],
+        "options": [
+          "--template"
+        ]
+      },
+      {
+        "name": "dev",
+        "args": [],
+        "options": [
+          "--port",
+          "--no-open"
+        ]
+      },
+      {
+        "name": "check",
+        "args": [],
+        "options": [
+          "--watch"
+        ]
+      },
+      {
+        "name": "build",
+        "args": [],
+        "options": [
+          "--out"
+        ]
+      },
+      {
+        "name": "export",
+        "args": [],
+        "options": [
+          "--out"
+        ]
+      },
+      {
+        "name": "test",
+        "args": [],
+        "options": []
+      },
+      {
+        "name": "run",
+        "args": [
+          "<package.zwf>",
+          "[input ...]"
+        ],
+        "options": [
+          "--key",
+          "--ticks"
+        ]
+      },
+      {
+        "name": "inspect",
+        "args": [
+          "<package.zwf>"
+        ],
+        "options": [
+          "--key"
+        ]
+      },
+      {
+        "name": "keygen",
+        "args": [],
+        "options": [
+          "--force"
+        ]
+      },
+      {
+        "name": "help",
+        "args": [
+          "[command]"
+        ],
+        "options": []
+      }
+    ],
+    "exitCodes": {
+      "success": 0,
+      "failure": 1,
+      "usage": 2,
+      "cancelled": 130
+    }
+  },
+  "templates": [
+    "stage-2d",
+    "blank",
+    "dodge-2d"
+  ],
+  "config": {
+    "fields": [
+      "gameId",
+      "buildId",
+      "keyId",
+      "capabilities",
+      "saveSchemaVersion",
+      "compression",
+      "devPort",
+      "player",
+      "state",
+      "sounds"
+    ],
+    "playerFields": [
+      "inputs",
+      "touchButtons",
+      "hud"
+    ],
+    "capabilities": [
+      "graphics.draw",
+      "input.read",
+      "save.local",
+      "audio.play"
+    ],
+    "inputSources": [
+      "key:<KeyboardEvent.code>",
+      "touch:<button name>",
+      "frame",
+      "time.ms",
+      null
+    ],
+    "stateFields": [
+      "name",
+      "channel",
+      "input",
+      "initial",
+      "persist",
+      "merge"
+    ],
+    "soundFields": [
+      "channel",
+      "asset",
+      "bus",
+      "gain"
+    ]
+  },
+  "schemas": [
+    "zgis.config.schema.json",
+    "zgis.stage.schema.json",
+    "zgis.scene.schema.json",
+    "zgis.test.schema.json"
+  ],
+  "limits": {
+    "fuelPerTick": 100000,
+    "inputSlots": 64,
+    "localVariables": 64,
+    "stack": 256,
+    "emitsPerTick": 256,
+    "touchButtons": 16,
+    "ticksPerSecond": 60,
+    "devPort": 5730,
+    "minTouchTarget": 44,
+    "stateSlots": 32,
+    "soundBindings": 32,
+    "catchUpTicksPerFrame": 4,
+    "hudItems": 8
+  }
+}

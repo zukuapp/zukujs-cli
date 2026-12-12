@@ -210,7 +210,7 @@ test('studio starts the local browser adapter on the same Core and Ctrl-C only c
   assert.equal(health.protocolVersion, 1);
   controller.abort();
   const stopped = await pending;
-  assert.equal(stopped.code, 0, stopped.err); assert.equal(stopped.data.frontend, 'https://ai.zuzunza.com');
+  assert.equal(stopped.code, 0, stopped.err); assert.equal(stopped.data.frontend, 'https://aist.zuku.kr');
   assert.equal((await call(direct, 'hello')).status, 'ready', 'Core keeps running after the adapter closes');
 });
 

@@ -1,8 +1,10 @@
 # 시작하기
 
+[로컬 Aist와 ChatGPT 로그인 사용법](../aist/README.md)
+
 ## 요구 사항
 
-- Node.js 22 이상(`package.json` `engines`).
+- Node.js 22.15 이상(`package.json` `engines`).
 
 ## 소스 체크아웃에서 설치
 

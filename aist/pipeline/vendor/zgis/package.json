@@ -1,0 +1,76 @@
+{
+  "name": "@zuku/zgis",
+  "version": "27.261207.3",
+  "description": "ZGIS game SDK: compiler, signed packages, headless VM, web player, dev server and the zgis command.",
+  "license": "MIT",
+  "type": "module",
+  "bin": {
+    "zgis": "bin/zgis.mjs"
+  },
+  "exports": {
+    "./compiler": {
+      "types": "./types/compiler.d.ts",
+      "default": "./src/public/compiler.mjs"
+    },
+    "./package": {
+      "types": "./types/package.d.ts",
+      "default": "./src/public/package.mjs"
+    },
+    "./world": {
+      "types": "./types/world.d.ts",
+      "default": "./src/public/world.mjs"
+    },
+    "./web": {
+      "types": "./types/web.d.ts",
+      "default": "./src/public/web.mjs"
+    },
+    "./node": {
+      "types": "./types/node.d.ts",
+      "default": "./src/public/node.mjs"
+    },
+    "./schemas/*": "./schemas/*",
+    "./package.json": "./package.json"
+  },
+  "engines": {
+    "node": ">=22.15.0"
+  },
+  "files": [
+    "bin/zgis.mjs",
+    "src/compiler.mjs",
+    "src/http-source.mjs",
+    "src/model.mjs",
+    "src/package.mjs",
+    "src/play-session.mjs",
+    "src/project-builder.mjs",
+    "src/renderer-profile.mjs",
+    "src/runtime.mjs",
+    "src/stage-2d.mjs",
+    "src/state-feedback.mjs",
+    "src/state-session.mjs",
+    "src/test-runner.mjs",
+    "src/web-audio.mjs",
+    "src/web-files.mjs",
+    "src/web-host.mjs",
+    "src/web-save.mjs",
+    "src/webgl-mesh.mjs",
+    "src/webgl2.mjs",
+    "src/world.mjs",
+    "src/cli/*.mjs",
+    "src/dev-server/*.mjs",
+    "src/player/*.mjs",
+    "src/player/*.css",
+    "src/public/*.mjs",
+    "templates/",
+    "schemas/*.json",
+    "types/*.d.ts",
+    "wasm/zgis_vm.wasm",
+    "public-surface.json",
+    "THIRD_PARTY_NOTICES"
+  ],
+  "keywords": [
+    "zgis",
+    "game",
+    "sdk",
+    "webassembly"
+  ]
+}

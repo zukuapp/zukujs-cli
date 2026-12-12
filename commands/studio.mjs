@@ -44,7 +44,7 @@ export default async function studio(args = [], context = {}) {
         approvePairing: ({ origin, signal }) => confirm(`${origin} 브라우저 연결을 승인할까요? [y/N] `, signal),
         approveResume: ({ origin, signal }) => confirm(`${origin}에서 기존 세션을 이어받을까요? [y/N] `, signal) });
     } catch { throw new CommandError('COMMAND_FAILED'); }
-    stderr.write(`ZUKU 로컬 어댑터: ${adapter.origin}\n공식 로컬 브라우저 화면: ${ADAPTER_ORIGIN} (원격 클라우드 실행은 정해지지 않았습니다)\n종료: Ctrl+C\n`);
+    stderr.write(`ZUKU 로컬 어댑터: ${adapter.origin}\n공식 로컬 브라우저 화면: ${ADAPTER_ORIGIN}/local\n종료: Ctrl+C\n`);
     await untilAborted(context.signal);
     return { status: 'stopped', origin: adapter.origin, frontend: ADAPTER_ORIGIN, authPrompts };
   } finally { await adapter?.close().catch(() => {}); await host?.close().catch(() => {}); }

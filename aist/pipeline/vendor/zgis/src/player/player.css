@@ -1,0 +1,130 @@
+/* ZGIS player page. Tokens are defined once here and switch with the color scheme. */
+:root {
+  color-scheme: light dark;
+  --zgis-bg: #f6f7f9;
+  --zgis-surface: #ffffff;
+  --zgis-text: #16181d;
+  --zgis-muted: #5b6270;
+  --zgis-line: #d9dde4;
+  --zgis-accent: #1f5fd1;
+  --zgis-accent-text: #ffffff;
+  --zgis-error: #b42318;
+  --zgis-focus: #1f5fd1;
+  --zgis-radius: 10px;
+  --zgis-space-1: 4px;
+  --zgis-space-2: 8px;
+  --zgis-space-3: 12px;
+  --zgis-space-4: 16px;
+  --zgis-space-6: 24px;
+  --zgis-font: system-ui, -apple-system, "Segoe UI", "Apple SD Gothic Neo", "Noto Sans KR", sans-serif;
+  --zgis-mono: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+}
+@media (prefers-color-scheme: dark) {
+  :root {
+    --zgis-bg: #111318;
+    --zgis-surface: #1a1d24;
+    --zgis-text: #eceef2;
+    --zgis-muted: #a3aab8;
+    --zgis-line: #2d323c;
+    --zgis-accent: #7aa7ff;
+    --zgis-accent-text: #0b1220;
+    --zgis-error: #ff8a80;
+    --zgis-focus: #7aa7ff;
+  }
+}
+*, *::before, *::after { box-sizing: border-box; }
+html, body { margin: 0; background: var(--zgis-bg); color: var(--zgis-text); font-family: var(--zgis-font); line-height: 1.5; }
+.zgis-app {
+  max-width: 960px;
+  margin: 0 auto;
+  padding: max(var(--zgis-space-4), env(safe-area-inset-top)) max(var(--zgis-space-4), env(safe-area-inset-right))
+    max(var(--zgis-space-6), env(safe-area-inset-bottom)) max(var(--zgis-space-4), env(safe-area-inset-left));
+}
+.zgis-title { font-size: 1.125rem; margin: 0 0 var(--zgis-space-3); overflow-wrap: anywhere; }
+.zgis-player { display: grid; gap: var(--zgis-space-4); }
+.zgis-status { margin: 0; color: var(--zgis-muted); }
+.zgis-status[data-kind="error"] { color: var(--zgis-error); }
+.zgis-stage {
+  width: 100%;
+  aspect-ratio: var(--zgis-aspect, 4 / 3);
+  max-height: 70vh;
+  display: flex;
+  justify-content: center;
+}
+.zgis-canvas {
+  height: 100%;
+  max-width: 100%;
+  aspect-ratio: var(--zgis-aspect, 4 / 3);
+  background: #000;
+  border-radius: var(--zgis-radius);
+  image-rendering: pixelated;
+  touch-action: none;
+}
+.zgis-heading { font-size: 1rem; margin: 0 0 var(--zgis-space-2); }
+.zgis-log { background: var(--zgis-surface); border: 1px solid var(--zgis-line); border-radius: var(--zgis-radius); padding: var(--zgis-space-3); max-height: 50vh; overflow: auto; }
+.zgis-log-empty { margin: 0; color: var(--zgis-muted); }
+.zgis-log-table { width: 100%; border-collapse: collapse; font-family: var(--zgis-mono); font-size: 0.875rem; }
+.zgis-log-table th, .zgis-log-table td { text-align: right; padding: var(--zgis-space-1) var(--zgis-space-2); border-bottom: 1px solid var(--zgis-line); }
+.zgis-touch {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: var(--zgis-space-2);
+  user-select: none;
+  -webkit-user-select: none;
+}
+.zgis-touch-button, .zgis-button {
+  min-width: 44px;
+  min-height: 44px;
+  font: inherit;
+  border-radius: var(--zgis-radius);
+  border: 1px solid var(--zgis-line);
+  background: var(--zgis-surface);
+  color: var(--zgis-text);
+  cursor: pointer;
+}
+.zgis-touch-button {
+  width: var(--zgis-touch-size, 56px);
+  height: var(--zgis-touch-size, 56px);
+  font-weight: 600;
+  touch-action: none;
+}
+.zgis-touch-button[aria-pressed="true"] { background: var(--zgis-accent); color: var(--zgis-accent-text); border-color: var(--zgis-accent); }
+.zgis-button { padding: 0 var(--zgis-space-4); justify-self: start; }
+.zgis-touch-button:focus-visible, .zgis-button:focus-visible, .zgis-debug :focus-visible {
+  outline: 3px solid var(--zgis-focus);
+  outline-offset: 2px;
+}
+.zgis-keys { margin: 0; color: var(--zgis-muted); font-size: 0.875rem; text-align: center; overflow-wrap: anywhere; }
+.zgis-app [hidden] { display: none; }
+.zgis-subheading { font-size: 0.875rem; margin: var(--zgis-space-3) 0 var(--zgis-space-1); color: var(--zgis-muted); }
+.zgis-overlay {
+  position: sticky;
+  top: 0;
+  z-index: 1;
+  background: var(--zgis-surface);
+  border: 2px solid var(--zgis-error);
+  border-radius: var(--zgis-radius);
+  padding: var(--zgis-space-3);
+  margin-bottom: var(--zgis-space-4);
+  display: grid;
+  gap: var(--zgis-space-2);
+}
+.zgis-overlay-message { margin: 0; white-space: pre-wrap; overflow-wrap: anywhere; font-family: var(--zgis-mono); color: var(--zgis-error); }
+.zgis-overlay-note { margin: 0; color: var(--zgis-muted); }
+.zgis-debug { margin-top: var(--zgis-space-4); background: var(--zgis-surface); border: 1px solid var(--zgis-line); border-radius: var(--zgis-radius); padding: var(--zgis-space-3); overflow-x: auto; }
+.zgis-debug-actions { display: flex; flex-wrap: wrap; gap: var(--zgis-space-2); }
+.zgis-debug-values { display: grid; grid-template-columns: max-content 1fr; gap: var(--zgis-space-1) var(--zgis-space-3); margin: var(--zgis-space-3) 0 0; font-family: var(--zgis-mono); font-size: 0.875rem; }
+.zgis-debug-values dt { color: var(--zgis-muted); }
+.zgis-debug-values dd { margin: 0; }
+.zgis-pin { width: 7em; min-height: 44px; font: inherit; border: 1px solid var(--zgis-line); border-radius: 6px; background: var(--zgis-bg); color: var(--zgis-text); padding: 0 var(--zgis-space-2); }
+.zgis-emits { margin: 0; padding-left: var(--zgis-space-4); font-family: var(--zgis-mono); font-size: 0.875rem; }
+.zgis-button:disabled { opacity: 0.5; cursor: not-allowed; }
+.zgis-hud { display: grid; gap: var(--zgis-space-1); }
+.zgis-hud-values { display: flex; flex-wrap: wrap; gap: var(--zgis-space-2) var(--zgis-space-6); margin: 0; }
+.zgis-hud-item { display: flex; gap: var(--zgis-space-2); align-items: baseline; }
+.zgis-hud-item dt { color: var(--zgis-muted); font-size: 0.875rem; }
+.zgis-hud-item dd { margin: 0; font-family: var(--zgis-mono); font-size: 1.125rem; font-variant-numeric: tabular-nums; }
+.zgis-hud-message { margin: 0; font-weight: 600; overflow-wrap: anywhere; }
+.zgis-hud-message { min-height: 3em; line-height: 1.5; }
+.zgis-table-scroll { max-width: 100%; overflow-x: auto; }

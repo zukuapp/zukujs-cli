@@ -1,0 +1,28 @@
+{
+  "buildId": "1",
+  "player": {
+    "inputs": ["key:ArrowLeft", "key:ArrowRight", "touch:left", "touch:right", "frame"],
+    "touchButtons": [
+      { "name": "left", "label": "←" },
+      { "name": "right", "label": "→" }
+    ],
+    "hud": [
+      { "state": "score", "label": { "ko": "점수", "en": "Score" } },
+      { "state": "best", "label": { "ko": "최고 점수", "en": "Best" } },
+      { "state": "over", "message": {
+        "ko": "게임이 끝났어요. 키를 모두 뗀 뒤 ← 또는 →를 누르면 다시 시작해요.",
+        "en": "Game over. Release the keys, then press ← or → to play again."
+      } }
+    ]
+  },
+  "state": [
+    { "name": "x", "channel": 16, "input": 8, "initial": 152 },
+    { "name": "score", "channel": 17, "input": 9, "initial": 0 },
+    { "name": "best", "channel": 18, "input": 10, "initial": 0, "persist": true, "merge": "max" },
+    { "name": "over", "channel": 19, "input": 11, "initial": 0 },
+    { "name": "held", "channel": 24, "input": 12, "initial": 0 }
+  ],
+  "sounds": [
+    { "channel": 20, "asset": "hit", "bus": "effects", "gain": 0.8 }
+  ]
+}

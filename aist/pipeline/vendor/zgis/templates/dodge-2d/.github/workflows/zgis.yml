@@ -1,0 +1,37 @@
+# Checks, tests, builds and exports the game on every push and pull request.
+# The development key is created fresh on each run.
+name: zgis
+
+on:
+  push:
+  pull_request:
+
+env:
+  ZGIS_VERSION: "@ZGIS_VERSION@"
+  ZGIS_DOWNLOADS: https://docs.zuzunza.com/downloads
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+      - name: Install zgis
+        run: |
+          base="$ZGIS_DOWNLOADS/$ZGIS_VERSION"
+          curl -fsSLO "$base/zuku-zgis-$ZGIS_VERSION.tgz"
+          curl -fsSLO "$base/SHA256SUMS"
+          grep " zuku-zgis-$ZGIS_VERSION.tgz\$" SHA256SUMS | sha256sum -c -
+          npm install -g "./zuku-zgis-$ZGIS_VERSION.tgz"
+          rm "zuku-zgis-$ZGIS_VERSION.tgz" SHA256SUMS
+          zgis --version
+      - run: zgis check
+      - run: zgis test
+      - run: zgis build
+      - run: zgis export
+      - uses: actions/upload-artifact@v4
+        with:
+          name: dist
+          path: dist/

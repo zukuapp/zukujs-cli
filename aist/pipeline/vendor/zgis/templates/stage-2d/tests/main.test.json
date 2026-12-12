@@ -1,0 +1,8 @@
+{
+  "name": "square and block positions",
+  "ticks": [
+    { "inputs": [0, 0, 0, 0, 0, 0, 0, 0, 0], "expect": { "emits": [[0, 144], [1, 104], [2, 16]], "return": 0 } },
+    { "inputs": [0, 1, 0, 0, 0, 0, 0, 0, 10], "expect": { "emits": [[0, 240], [1, 104], [2, 56]], "return": 10 } },
+    { "inputs": [0, 0, 0, 0, 0, 0, 1, 0, 100], "expect": { "emits": [[0, 144], [1, 32], [2, 128]], "return": 100 } }
+  ]
+}

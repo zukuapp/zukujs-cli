@@ -3,6 +3,7 @@ import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 
 const base = path.dirname(fileURLToPath(import.meta.url));
+export const aistArchiveUrl = version => `https://git.zuku.kr/cli/${version}/zuku-cli-${version}.tgz`;
 export function validateContract(value) {
   if (value?.schema !== 'zukujs-installer/1') throw Error('Expected zukujs-installer/1.');
   const { cli, node } = value;
@@ -10,8 +11,11 @@ export function validateContract(value) {
   const digest = x => typeof x === 'string' && /^[a-f0-9]{64}$/.test(x);
   if (!digest(cli.sha256)) throw Error('CLI SHA-256 must be complete.');
   const url = new URL(cli.url);
-  if (url.protocol !== 'https:' || url.href !== cli.url || !['zuzunza.com', 'www.zuzunza.com'].includes(url.hostname) || url.port || url.username || url.password || url.search || url.hash || !/^\/[A-Za-z0-9._/-]+$/.test(url.pathname) || !url.pathname.includes(cli.version) || !url.pathname.endsWith('.tgz')) throw Error('CLI URL must be a fixed versioned HTTPS site archive.');
+  const aist = cli.name === '@zuku/cli' && cli.url === aistArchiveUrl(cli.version) && value.studio === undefined;
+  const legacy = ['zuzunza.com', 'www.zuzunza.com'].includes(url.hostname) && /^\/[A-Za-z0-9._/-]+$/.test(url.pathname) && url.pathname.includes(cli.version) && url.pathname.endsWith('.tgz');
+  if (url.protocol !== 'https:' || url.href !== cli.url || (!aist && !legacy) || url.port || url.username || url.password || url.search || url.hash) throw Error('CLI URL must be a fixed versioned HTTPS site archive.');
   if (!/^22\.\d+\.\d+$/.test(node?.version ?? '')) throw Error('Node runtime must be a pinned Node.js 22 release.');
+  if (aist && Number(node.version.split('.')[1]) < 15) throw Error('ZUKU Aist requires Node.js 22.15.0 or later.');
   if (!node.artifacts || typeof node.artifacts !== 'object' || Array.isArray(node.artifacts)) throw Error('Node artifact table is required.');
   const allowed = ['linux-x64', 'linux-arm64', 'darwin-x64', 'darwin-arm64', 'win-x64', 'win-arm64'];
   for (const [platform, artifact] of Object.entries(node.artifacts)) {
@@ -36,7 +40,10 @@ const shQuote = value => "'" + value.replaceAll("'", "'\\''") + "'";
 const psQuote = value => "'" + value.replaceAll("'", "''") + "'";
 export async function renderInstallers(contractPath, outputDirectory) {
   const contract = validateContract(JSON.parse(await fs.readFile(contractPath, 'utf8')));
+  const minimumMinor = contract.cli.url === aistArchiveUrl(contract.cli.version) ? 15 : 0;
   const substitutions = {
+    NODE_MINIMUM: `22.${minimumMinor}.0`,
+    NODE_SUPPORTED: `const [major, minor] = process.versions.node.split(/\\./).map(Number); major > 22 || major === 22 && minor >= ${minimumMinor}`,
     CLI_NAME_SH: shQuote(contract.cli.name), CLI_VERSION_SH: shQuote(contract.cli.version), PACKAGE_URL_SH: shQuote(contract.cli.url),
     PACKAGE_SHA256_SH: shQuote(contract.cli.sha256), NODE_VERSION_SH: shQuote(contract.node.version),
     NODE_CASES_SH: Object.entries(contract.node.artifacts).filter(([platform]) => !platform.startsWith('win-')).map(([platform, a]) => `  ${platform}) NODE_URL=${shQuote(a.url)}; NODE_SHA256=${shQuote(a.sha256)} ;;`).join('\n'),

@@ -16,36 +16,48 @@
 
 # @zuku/cli: ZUKU 통합 게임 개발 환경
 
-![version](https://img.shields.io/badge/version-v27.26102701-informational)
+![version](https://img.shields.io/badge/version-v27.261212.Diamond.I-informational)
 
 ## 개요
 
 `@zuku/cli`는 ZUKU/ZukuJS 게임을 만들고 검증하는 로컬 AI 에이전트와 명령줄 도구입니다. `zuku`와 기존 `zukujs`는 같은 진입점, Agent Core, 제공자 설정, 인증과 세션을 공유합니다.
 
-- 릴리스 버전: v27.26102701.
-- npm 패키지 버전(`package.json` `version`): 0.3.1.
+- 릴리스 버전: v27.261212.Diamond.I.
+- npm 패키지 버전(`package.json` `version`): 0.4.0.
 - 네이티브 Studio 자산(0.3.0)은 npm 패키지와 별도로 배포합니다.
 
 GTK/WebKit, AppKit/WKWebView, WPF/WebView2 Studio와 로컬 Browser Adapter는 같은 Core에 연결합니다. 플랫폼별 검증 기록은 [검증과 테스트](docs/verification.md)에 있습니다.
 
 ## 요구 사항
 
-- Node.js 22 이상(`package.json` `engines`).
+- Node.js 22.15 이상(`package.json` `engines`).
 
 ## 설치
 
-소스 체크아웃에서 설치합니다.
+macOS와 Linux에서 Bash로 설치합니다.
 
 ```sh
-git clone https://github.com/zukuapp/zukujs-cli.git
-cd zukujs-cli
-npm install
-npm link
-zuku --help
-zukujs --help
+curl -fsSL https://git.zuku.kr/cli/0.4.0/install.sh | bash
+export PATH="$HOME/.local/bin:$PATH"
 ```
 
-공개 설치 도구와 Studio 포함 설치는 [설치](docs/installation.md)에 있습니다.
+Node.js와 npm을 사용 중이라면 같은 패키지를 직접 설치할 수 있습니다.
+
+```sh
+npm install -g https://git.zuku.kr/cli/0.4.0/zuku-cli-0.4.0.tgz
+```
+
+## ZUKU Aist
+
+게임을 저장할 폴더에서 실행하세요.
+
+```sh
+zuku aist web
+```
+
+브라우저와 터미널의 번호를 확인해 연결하고 예제를 실행해 보세요. macOS와 Linux에서 ChatGPT로 직접 생성하려면 `zuku login chatgpt`로 로그인하거나 로컬 화면에서 ChatGPT 로그인을 선택하세요. [Aist 사용법과 사용량 안내](aist/README.md)
+
+[웹의 로컬 도구](https://aist.zuku.kr/local)로 기존 프로젝트를 보려면 `zuku studio`를 실행하고 연결 요청을 터미널에서 승인하세요. ChatGPT로 생성하려면 이 컴퓨터의 `zuku aist web`을 사용하세요.
 
 ## 사용법
 

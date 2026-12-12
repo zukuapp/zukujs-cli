@@ -1,0 +1,8 @@
+{
+  "name": "the square keeps moving while a key is held",
+  "ticks": [
+    { "inputs": [0, 1, 0, 0, 0], "repeat": 3, "expect": { "state": { "x": 164 } } },
+    { "inputs": [1, 0, 0, 0, 0], "expect": { "emits": [[21, 11], [22, 0], [16, 160], [17, 0], [18, 0], [19, 0], [24, 1]], "state": { "x": 160 } } },
+    { "inputs": [0, 0, 1, 0, 0], "repeat": 50, "expect": { "state": { "x": 0 } } }
+  ]
+}

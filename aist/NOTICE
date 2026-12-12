@@ -1,0 +1,8 @@
+ZUKU Aist local client
+Copyright 2026 ZUKU contributors
+
+The local client in this directory is licensed under Apache-2.0.
+pipeline/vendor/zgis is the separately distributed ZGIS SDK 27.261207.3.
+Its MIT LICENSE and THIRD_PARTY_NOTICES apply in that directory.
+ZUKU trademarks and logos remain the property of their respective owners.
+The parent CLI and its other components retain their original terms.

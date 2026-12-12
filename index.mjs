@@ -6,6 +6,8 @@ import { CommandError } from './lib/errors.mjs';
 const COMMANDS = Object.freeze([
   { name: 'system.help', alias: 'help', usage: 'zukujs help', description: '사용 가능한 명령 안내' },
   { name: 'system.version', alias: 'version', usage: 'zukujs version', description: 'ZukuJS·명령 규격·CLI 버전' },
+  { name: 'aist', alias: 'aist', usage: 'zuku aist [web|demo|create|status]', description: '로컬 Aist · ZGIS 게임 만들기' },
+  { name: 'logout', alias: 'logout', usage: 'zuku logout chatgpt', description: '이 기기에서 ChatGPT 연결 해제' },
   { name: 'app.status', alias: 'status', usage: 'zukujs status [--check-api]', description: 'CLI 연결과 인증 설정 진단' },
   { name: 'diagnostics', alias: 'diagnostics', usage: 'zukujs diagnostics [--check-api]', description: '읽기 전용 API 진단' },
   { name: 'agent', alias: 'agent', usage: 'zukujs agent [게임 설명] [--yolo]', description: '필수 스킬로 게임 제작·검증·배포 (기본 동작)' },
@@ -18,7 +20,7 @@ const COMMANDS = Object.freeze([
   { name: 'provider', alias: 'provider', usage: 'zukujs provider [list|show|use|add|configure|remove|enable|disable]', description: 'AI 제공자 설정 (Agent Core 공유)' },
   { name: 'model', alias: 'model', usage: 'zukujs model [list|use|info|refresh|current]', description: '모델 검색·선택 (<provider>/<model>)' },
   { name: 'auth', alias: 'auth', usage: 'zukujs auth [list|login|logout] [--provider <id>]', description: '제공자 인증 상태·로그인 (비밀 값은 출력 안 함)' },
-  { name: 'login', alias: 'login', usage: 'zukujs login zuku|codex [options]', description: 'ZUKU 계정 또는 Experimental·비공식 Codex 연결' },
+  { name: 'login', alias: 'login', usage: 'zukujs login zuku|chatgpt|codex [options]', description: 'ZUKU 계정 또는 Experimental·비공식 Codex 연결' },
   { name: 'deploy', alias: 'deploy', usage: 'zukujs deploy <path> --yolo', description: 'ZUKU OAuth로 즉시 배포 · 6시간 3회' },
   { name: 'account', alias: 'account', usage: 'zukujs account [--quota]', description: 'ZUKU OAuth 연결·서버 배포 한도 확인' },
   { name: 'completion', alias: 'completion', usage: 'zukujs completion bash|zsh|fish', description: '셸 자동완성 출력' },
@@ -37,7 +39,7 @@ function renderKey(command, sub = 'list') {
   if (command === 'model') return ['list', 'refresh'].includes(sub) ? 'model.list' : sub === 'info' ? 'model.info' : 'model.result';
   return sub === 'list' ? 'auth.list' : 'auth.result';
 }
-const helpText = () => `ZukuJS v${identity.version} — CLI ${cliVersion}\n\nUsage: zukujs [command] [options]\n기본 동작은 로컬 게임 개발 에이전트입니다.\n\n${COMMANDS.map(item => `  ${item.usage.padEnd(36)} ${item.description}`).join('\n')}\n\nOptions:\n  --help, -h       도움말\n  --version, -v    버전\n  --json           success/data/error/meta 응답\n  --check-api      공개 API GET 진단\n\nagent:   --name <name>, --model <provider/model>, --yolo | --draft, --experimental,\n         --resume <run_id>, --browser <path>\nprovider: add --id <id> --type openai-chat|openai-responses|anthropic --base-url <url>,\n         configure <id> [--option KEY=VALUE] [--model <id>] [--api-key-env <VAR>]\nmodel:   use <provider/model> (기본 zuku/auto, 자동 유료 전환 없음)\nauth:    login --provider <id> [--api-key-stdin | --api-key-env <VAR>] [--experimental]\nlogin:   zuku [--no-browser] | codex --experimental\npackage: --format zwf|zip, --output <file>, --force\nupload:  --title <title>, --game-id <id>, --description <text>,\n         --genre <slug>, --version <version>, --age-rating all|12|15|18,\n         --tag <tag>, --platform pc,mobile,tablet, --receipt-dir <dir>, --verify\n\nZUKU 계정: zukujs login zuku. Codex 연결: zukujs login codex --experimental.\nCodex 연결은 Experimental·비공식이며 (exp!)로 표시합니다.\nzuku와 zukujs는 같은 CLI·Agent Core·제공자·인증 상태를 씁니다.\n공식 로컬 브라우저 화면(https://ai.zuzunza.com)은 zukujs studio로 이 컴퓨터의 Agent Core에 연결합니다.\n원격 클라우드 실행은 정해지지 않았습니다.\nYOLO는 추가 확인 없이 프로덕션 배포하며 계정별 최근 6시간 성공 3회로 제한됩니다.\nupload는 초안으로 저장하며 영수증은 .zukujs/receipts에 보관합니다.\n`;
+const helpText = () => `ZukuJS v${identity.version} — CLI ${cliVersion}\n\nUsage: zukujs [command] [options]\n기본 동작은 로컬 게임 개발 에이전트입니다.\n\n${COMMANDS.map(item => `  ${item.usage.padEnd(36)} ${item.description}`).join('\n')}\n\nOptions:\n  --help, -h       도움말\n  --version, -v    버전\n  --json           success/data/error/meta 응답\n  --check-api      공개 API GET 진단\n\nagent:   --name <name>, --model <provider/model>, --yolo | --draft, --experimental,\n         --resume <run_id>, --browser <path>\nprovider: add --id <id> --type openai-chat|openai-responses|anthropic --base-url <url>,\n         configure <id> [--option KEY=VALUE] [--model <id>] [--api-key-env <VAR>]\nmodel:   use <provider/model> (기본 zuku/auto, 자동 유료 전환 없음)\nauth:    login --provider <id> [--api-key-stdin | --api-key-env <VAR>] [--experimental]\nlogin:   zuku [--no-browser] | chatgpt [--profile <id>] | codex --experimental\npackage: --format zwf|zip, --output <file>, --force\nupload:  --title <title>, --game-id <id>, --description <text>,\n         --genre <slug>, --version <version>, --age-rating all|12|15|18,\n         --tag <tag>, --platform pc,mobile,tablet, --receipt-dir <dir>, --verify\n\nZUKU 계정: zukujs login zuku. Codex 연결: zukujs login codex --experimental.\nCodex 연결은 Experimental·비공식이며 (exp!)로 표시합니다.\nzuku와 zukujs는 같은 CLI·Agent Core·제공자·인증 상태를 씁니다.\n공식 로컬 브라우저 화면(https://aist.zuku.kr/local)은 zukujs studio로 이 컴퓨터의 Agent Core에 연결합니다.\n원격 클라우드 실행은 정해지지 않았습니다.\nYOLO는 추가 확인 없이 프로덕션 배포하며 계정별 최근 6시간 성공 3회로 제한됩니다.\nupload는 초안으로 저장하며 영수증은 .zukujs/receipts에 보관합니다.\n`;
 
 /**
  * Single front door for both `zuku` and `zukujs`. `core`/`coreClient` select the Agent Core
@@ -53,6 +55,12 @@ export async function run(args = [], { stdout = process.stdout, stderr = process
   const coreContext = { cwd, signal, stdin, stderr, ...(core ? { core } : {}), ...(coreClient ? { coreClient } : {}) };
   try {
     if (signal?.aborted) throw new CommandError('COMMAND_CANCELLED');
+    // Local Aist is deliberately absent from the hosted Agent Core RPC surface.
+    if (requested === 'aist' || requested === 'logout' || (requested === 'login' && positional[1] === 'chatgpt')) {
+      const { runAist } = await import('./aist/index.mjs');
+      const local = requested === 'aist' ? positional.slice(1) : [requested, ...positional.slice(1)];
+      return await runAist(local, { json, cwd, signal, stdin, stdout, stderr });
+    }
     const { FRAMEWORK_COMMANDS, runFramework, frameworkEntry } = await import('./lib/framework-command.mjs');
     if (FRAMEWORK_COMMANDS.includes(requested)) {
       // An installed framework always wins; only an actual ZUKU game falls back to Core's build.

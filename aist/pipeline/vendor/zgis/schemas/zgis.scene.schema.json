@@ -1,0 +1,53 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://docs.zuzunza.com/schemas/27.261207.3/zgis.scene.schema.json",
+  "title": "ZGIS scene (scene.json)",
+  "description": "The root scene of a ZGIS game, with optional child scenes that subworlds place by ID.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["id"],
+  "properties": {
+    "$schema": { "type": "string" },
+    "id": { "$ref": "#/$defs/id" },
+    "entities": { "type": "array", "maxItems": 4096, "items": { "$ref": "#/$defs/entity" }, "default": [] },
+    "subworlds": { "type": "array", "maxItems": 256, "items": { "$ref": "#/$defs/subworld" }, "default": [] },
+    "scenes": {
+      "type": "array", "maxItems": 63, "default": [],
+      "description": "Child scenes that subworlds refer to by sceneId.",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["id"],
+        "properties": {
+          "id": { "$ref": "#/$defs/id" },
+          "entities": { "type": "array", "maxItems": 4096, "items": { "$ref": "#/$defs/entity" }, "default": [] },
+          "subworlds": { "type": "array", "maxItems": 256, "items": { "$ref": "#/$defs/subworld" }, "default": [] }
+        }
+      }
+    }
+  },
+  "$defs": {
+    "id": { "type": "string", "pattern": "^[A-Za-z0-9_.-]{1,128}$" },
+    "position": { "type": "array", "minItems": 3, "maxItems": 3, "items": { "type": "number" }, "default": [0, 0, 0] },
+    "entity": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["id"],
+      "properties": {
+        "id": { "$ref": "#/$defs/id" },
+        "position": { "$ref": "#/$defs/position" },
+        "model": { "anyOf": [{ "$ref": "#/$defs/id" }, { "type": "null" }], "default": null }
+      }
+    },
+    "subworld": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["id", "sceneId"],
+      "properties": {
+        "id": { "$ref": "#/$defs/id" },
+        "sceneId": { "$ref": "#/$defs/id" },
+        "position": { "$ref": "#/$defs/position" }
+      }
+    }
+  }
+}

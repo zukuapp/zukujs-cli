@@ -18,7 +18,7 @@ function Invoke-ZukuJSUserInstall {
         Write-Host 'ZukuJS user installer: -Prefix ABSOLUTE_PATH, -NoNode, -DryRun, -Help'
         Write-Host 'Equivalent commands: zuku and zukujs, sharing one CLI, configuration and accounts.'
         Write-Host 'Default: LocalAppData\ZukuJS. Add its bin directory to your user PATH.'
-        Write-Host 'Uses Node.js 22+ and npm, or installs the pinned official runtime locally.'
+        Write-Host 'Uses Node.js @@NODE_MINIMUM@@+ and npm, or installs the pinned official runtime locally.'
         Write-Host 'Full Studio uses one pinned managed runtime for CLI, shared Core and native shell.'
         return
     }
@@ -96,7 +96,7 @@ function Invoke-ZukuJSUserInstall {
     $current = Get-Command node.exe -CommandType Application -ErrorAction SilentlyContinue | Select-Object -First 1
     if ($null -ne $current) {
         try {
-            if ((Invoke-ZukuNode $current.Source @('-p', 'Number(process.versions.node.split(".")[0]) >= 22')) -eq 'true') {
+            if ((Invoke-ZukuNode $current.Source @('-p', '@@NODE_SUPPORTED@@')) -eq 'true') {
                 $nodePath = $current.Source
                 $candidate = Join-Path ([IO.Path]::GetDirectoryName($nodePath)) 'node_modules\npm\bin\npm-cli.js'
                 if (Test-Path -LiteralPath $candidate -PathType Leaf) { $npmJs = $candidate }
@@ -115,7 +115,7 @@ function Invoke-ZukuJSUserInstall {
         if ($RequireNode) { throw 'Full Studio requires its pinned managed Node runtime; -NoNode is for CLI-only releases.' }
         $useRuntime = $true
     }
-    if ($useRuntime -and $RequireNode) { throw 'Install Node.js 22+ with npm and run the installer again without Administrator permissions.' }
+    if ($useRuntime -and $RequireNode) { throw 'Install Node.js @@NODE_MINIMUM@@+ with npm and run the installer again without Administrator permissions.' }
     if ($useRuntime -and $null -eq $nodeArtifact) { throw 'No verified Node.js runtime is available for this platform.' }
     Write-Host ('ZukuJS ' + $contract.cli.version + ' -> ' + $UserPrefix)
     if ($useRuntime) { Write-Host ('Node.js ' + $contract.node.version + ' will be installed for your user.') }

@@ -1,0 +1,70 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>ZUKU Aist — AI 창작 에이전트</title>
+<link rel="stylesheet" href="/style.css">
+<script type="module" src="/app.mjs"></script>
+</head>
+<body>
+<header>
+  <strong>ZUKU Aist</strong><span id="device">이 컴퓨터</span>
+  <button id="account" hidden>ChatGPT 로그인</button>
+  <button id="pair">CLI 연결</button>
+</header>
+<main>
+  <section id="chat" aria-label="게임 제작">
+    <div id="compose">
+      <div id="welcome">
+        <h1>어떤 게임을 만들어 볼까요?</h1>
+        <p>아이디어를 입력하거나 예제를 열어 이 컴퓨터에서 바로 플레이해 보세요.</p>
+      </div>
+      <section id="answer" hidden>
+        <p id="userText"></p>
+        <h2 id="replyTitle"></h2>
+        <p id="reply"></p>
+        <p id="saved"></p>
+        <button id="show">스테이지 열기</button>
+      </section>
+      <form id="form">
+        <textarea id="idea" rows="3" maxlength="4000" aria-label="게임 아이디어" placeholder="게임의 목표와 조작법을 적어 주세요." required autofocus></textarea>
+        <div class="row">
+          <span class="label" id="format">새 ZGIS 게임</span>
+          <a id="plan" hidden href="https://chatgpt.com/settings/usage" target="_blank" rel="noopener noreferrer">ChatGPT 요금제 사용 중 · 사용량 관리 ↗</a>
+          <button type="submit" id="send" aria-label="게임 만들기">↑</button>
+          <button type="button" id="stop" hidden>중지</button>
+        </div>
+      </form>
+      <div id="starters">
+        <button id="demo">▶ 별빛 수집가 예제 실행</button>
+        <button id="fill">방향키로 운석 피하기</button>
+      </div>
+      <a id="limit" hidden href="https://chatgpt.com/settings/usage" target="_blank" rel="noopener noreferrer">ChatGPT 사용량 관리 ↗</a>
+      <p id="notice" role="status" aria-live="polite"></p>
+    </div>
+  </section>
+  <section id="stage" aria-label="스테이지" hidden>
+    <nav aria-label="스테이지 보기">
+      <button data-pane="play" aria-pressed="true">미리보기</button>
+      <button data-pane="source" aria-pressed="false">코드</button>
+      <button data-pane="check" aria-pressed="false">검사</button>
+      <button id="close" aria-label="스테이지 닫기">×</button>
+    </nav>
+    <iframe title="게임 미리보기" id="play" sandbox="allow-scripts allow-same-origin"></iframe>
+    <pre tabindex="0" id="source" hidden></pre>
+    <pre tabindex="0" id="check" hidden></pre>
+  </section>
+</main>
+<dialog id="dialog" aria-labelledby="title">
+  <h2 id="title"></h2>
+  <p id="detail"></p>
+  <a id="usage" href="https://chatgpt.com/settings/usage" target="_blank" rel="noopener noreferrer">ChatGPT 사용량과 권한 관리 ↗</a>
+  <label id="selection" hidden>사용할 모델<select id="models"></select></label>
+  <div class="row">
+    <button id="cancel" autofocus>취소</button>
+    <button id="confirm" class="primary">확인</button>
+  </div>
+</dialog>
+</body>
+</html>

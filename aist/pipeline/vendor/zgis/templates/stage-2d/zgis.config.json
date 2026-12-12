@@ -1,0 +1,16 @@
+{
+  "buildId": "1",
+  "player": {
+    "inputs": [
+      "key:ArrowLeft", "key:ArrowRight", "key:ArrowUp", "key:ArrowDown",
+      "touch:left", "touch:right", "touch:up", "touch:down",
+      "frame"
+    ],
+    "touchButtons": [
+      { "name": "left", "label": "←" },
+      { "name": "up", "label": "↑" },
+      { "name": "down", "label": "↓" },
+      { "name": "right", "label": "→" }
+    ]
+  }
+}

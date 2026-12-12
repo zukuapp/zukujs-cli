@@ -1,0 +1,16 @@
+Third-party notices for @zuku/zgis
+
+wasm/zgis_vm.wasm is compiled from the ZGIS VM crate with the Rust stable
+toolchain for the wasm32-unknown-unknown target. The VM crate has no crate
+dependencies. The compiled module contains code from the Rust standard
+library (core), which is distributed under the MIT license or the Apache
+License, Version 2.0, at your option.
+
+Rust standard library
+  Copyright (c) The Rust Project Contributors
+  https://github.com/rust-lang/rust
+  License: MIT OR Apache-2.0
+  https://www.rust-lang.org/policies/licenses
+
+The JavaScript modules in this package use only Node.js built-in modules and
+Web platform APIs.
