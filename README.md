@@ -23,7 +23,7 @@
 `@zuku/cli`는 ZUKU/ZukuJS 게임을 만들고 검증하는 로컬 AI 에이전트와 명령줄 도구입니다. `zuku`와 기존 `zukujs`는 같은 진입점, Agent Core, 제공자 설정, 인증과 세션을 공유합니다.
 
 - 릴리스 버전: v27.261212.Diamond.I.
-- npm 패키지 버전(`package.json` `version`): 0.4.0.
+- npm 패키지 버전(`package.json` `version`): 0.4.1.
 - 네이티브 Studio 자산(0.3.0)은 npm 패키지와 별도로 배포합니다.
 
 GTK/WebKit, AppKit/WKWebView, WPF/WebView2 Studio와 로컬 Browser Adapter는 같은 Core에 연결합니다. 플랫폼별 검증 기록은 [검증과 테스트](docs/verification.md)에 있습니다.
@@ -37,14 +37,14 @@ GTK/WebKit, AppKit/WKWebView, WPF/WebView2 Studio와 로컬 Browser Adapter는 �
 macOS와 Linux에서 Bash로 설치합니다.
 
 ```sh
-curl -fsSL https://git.zuku.kr/cli/0.4.0/install.sh | bash
+curl -fsSL https://git.zuku.kr/cli/0.4.1/install.sh | bash
 export PATH="$HOME/.local/bin:$PATH"
 ```
 
 Node.js와 npm을 사용 중이라면 같은 패키지를 직접 설치할 수 있습니다.
 
 ```sh
-npm install -g https://git.zuku.kr/cli/0.4.0/zuku-cli-0.4.0.tgz
+npm install -g --registry=https://git.zuku.kr/cli/npm/ @zuku/cli@0.4.1
 ```
 
 ## ZUKU Aist

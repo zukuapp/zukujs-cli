@@ -5,16 +5,25 @@
 
 공개 설치 주소를 사용할 수 없으면 [시작하기](getting-started.md)의 소스 체크아웃 설치를 사용합니다.
 
+## npm 설치
+
+Node.js 22.15 이상이면 ZUKU의 공개 npm 저장소에서 설치할 수 있습니다. 다음 명령은 이번 설치에만 저장소 주소를 지정합니다.
+
+```sh
+npm install -g --registry=https://git.zuku.kr/cli/npm/ @zuku/cli@0.4.1
+zuku aist web
+```
+
 ## Linux와 macOS
 
 curl 또는 wget으로 설치 도구를 받은 뒤 Bash에서 실행합니다.
 
 ```sh
-curl -fsSL --proto '=https' --tlsv1.2 https://git.zuku.kr/cli/0.4.0/install.sh -o install-zukujs.sh && bash install-zukujs.sh
+curl -fsSL --proto '=https' --tlsv1.2 https://git.zuku.kr/cli/0.4.1/install.sh -o install-zukujs.sh && bash install-zukujs.sh
 ```
 
 ```sh
-wget --https-only -O install-zukujs.sh https://git.zuku.kr/cli/0.4.0/install.sh && bash install-zukujs.sh
+wget --https-only -O install-zukujs.sh https://git.zuku.kr/cli/0.4.1/install.sh && bash install-zukujs.sh
 ```
 
 기본 설치 경로는 `~/.local/share/zukujs`, 실행 파일은
@@ -36,7 +45,7 @@ Windows에서는 오프라인 예제와 기존 게임 도구를 사용할 수 �
 PowerShell의 `irm`(`Invoke-RestMethod`)으로 설치 도구를 실행합니다.
 
 ```powershell
-& ([scriptblock]::Create((irm 'https://git.zuku.kr/cli/0.4.0/install.ps1')))
+& ([scriptblock]::Create((irm 'https://git.zuku.kr/cli/0.4.1/install.ps1')))
 zuku --version
 ```
 
@@ -63,7 +72,7 @@ export PATH="$HOME/도구/ZukuJS CLI/bin:$PATH"
 ```
 
 ```powershell
-& ([scriptblock]::Create((irm 'https://git.zuku.kr/cli/0.4.0/install.ps1'))) -Prefix "$env:LOCALAPPDATA\도구\ZukuJS CLI" -DryRun
+& ([scriptblock]::Create((irm 'https://git.zuku.kr/cli/0.4.1/install.ps1'))) -Prefix "$env:LOCALAPPDATA\도구\ZukuJS CLI" -DryRun
 ```
 
 Linux/macOS x64·arm64와 Windows x64·arm64를 대상으로 합니다.

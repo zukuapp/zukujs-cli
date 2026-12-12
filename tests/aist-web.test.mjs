@@ -190,7 +190,7 @@ test('official local page remains paired separately from the isolated SIWC appli
   const { validateActor } = await import('../lib/agent-core/projects.mjs');
   const { createBrowserAdapter } = await import('../lib/browser-adapter/server.mjs');
   const adapter = await createBrowserAdapter({ port: 0, host: { getHealth: async () => ({
-    status: 'ready', cliVersion:'0.4.0', studioVersion:'0.4.0', agentVersion:'0.4.0'
+    status: 'ready', cliVersion:'0.4.1', studioVersion:'0.4.1', agentVersion:'0.4.1'
   }), getProjects() {}, getProviders() {}, getModels() {}, createSession() {}, input() {} }, approvePairing: async () => false });
   t.after(() => adapter.close());
   for (const origin of ['https://aist.zuku.kr','https://ai.zuzunza.com','https://aist.zuku.kr.invalid','http://aist.zuku.kr']) {

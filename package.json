@@ -1,6 +1,6 @@
 {
   "name": "@zuku/cli",
-  "version": "0.4.0",
+  "version": "0.4.1",
   "description": "ZUKU CLI with local Aist, Sign in with ChatGPT, ZGIS game creation and Studio web pairing",
   "type": "module",
   "bin": {

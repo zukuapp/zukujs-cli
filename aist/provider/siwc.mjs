@@ -434,28 +434,61 @@ export async function models({ profile = 'default', signal } = {}) {
   return useAccount(profile, signal, catalog);
 }
 
-// Parse SSE incrementally and require a single completed assistant message.
-// Neither an output_text delta nor [DONE] constitutes a committed response.
+// The API's output_index counts every item, including reasoning. Keep it
+// intact until the terminal event identifies the phase of each message.
+function appendDelta(deltas, event) {
+  const { output_index: index, content_index: part, item_id: id, delta } = event;
+  check((index === undefined || (Number.isSafeInteger(index) && index >= 0)) &&
+    (part === undefined || part === 0) && (id === undefined || nonempty(id)) &&
+    typeof delta === 'string', 'INCOMPLETE');
+  const chunk = deltas.get(index) ?? { text: '', id };
+  check(!chunk.id || !id || chunk.id === id, 'INCOMPLETE');
+  chunk.id ??= id;
+  chunk.text += delta;
+  deltas.set(index, chunk);
+}
+
+// Only an explicit response.completed may supply the final source. An
+// intermediate commentary message is never an answer, even if it is JSON.
 function completion(response, deltas, model) {
   check(response?.status === 'completed' && !response.error && !response.incomplete_details &&
     Array.isArray(response.output), 'INCOMPLETE');
-  const messages = response.output.filter(item => item?.type !== 'reasoning');
-  const msg = messages[0];
-  check(messages.length === 1 && msg?.type === 'message' && msg.role === 'assistant' &&
-    msg.status === 'completed' && Array.isArray(msg.content) && msg.content.length === 1, 'INCOMPLETE');
-  const part = msg.content[0];
-  check(part?.type === 'output_text' && typeof part.text === 'string' && part.text.trim() &&
-    (!deltas || part.text === deltas), 'INCOMPLETE');
+  let text;
+  const streamed = deltas.size > 0, unindexed = deltas.has(undefined);
+  for (const [index, msg] of response.output.entries()) {
+    if (msg?.type === 'reasoning') continue;
+    check(text === undefined && msg?.type === 'message' && msg.role === 'assistant' &&
+      msg.status === 'completed' && Array.isArray(msg.content) && msg.content.length === 1, 'INCOMPLETE');
+    const part = msg.content[0];
+    check(part?.type === 'output_text' && typeof part.text === 'string' && part.text.trim(), 'INCOMPLETE');
+    // Older single-message streams can lack indexes. With multiple messages
+    // no safe assignment is possible, so reject any unindexed fragments.
+    const key = unindexed ? undefined : index;
+    const chunk = deltas.get(key);
+    if (chunk) {
+      check((!chunk.id || chunk.id === msg.id) && chunk.text === part.text, 'INCOMPLETE');
+      deltas.delete(key);
+    }
+    if (msg.phase === 'commentary') {
+      check(!unindexed, 'INCOMPLETE');
+      continue;
+    }
+    check((msg.phase == null || msg.phase === 'final_answer') && (!streamed || chunk), 'INCOMPLETE');
+    text = part.text;
+  }
+  // Reject orphan deltas, including ones pointing to reasoning or outside output.
+  check(text !== undefined && deltas.size === 0, 'INCOMPLETE');
   const usage = {};
   for (const field of ['input_tokens', 'output_tokens']) {
     const n = response.usage?.[field];
     if (Number.isSafeInteger(n) && n >= 0) usage[field] = n;
   }
-  return { status: 'completed', text: part.text, model, usage };
+  return { status: 'completed', text, model, usage };
 }
 async function readStream(response, model, signal) {
   check(response.body && /^text\/event-stream(?:\s*;|$)/i.test(response.headers.get('content-type')), 'INCOMPLETE');
-  let result, finished = false, pending = '', bytes = 0, deltas = '';
+  let result, finished = false, pending = '', bytes = 0;
+  const deltas = new Map();
   const decoder = new TextDecoder('utf-8', { fatal: true });
   function consume(frame) {
     let kind;
@@ -480,10 +513,7 @@ async function readStream(response, model, signal) {
       const code = event.code || event.error?.code || event.response?.error?.code;
       throw new LocalError(code === 'subscription_sharing_usage_limit_exceeded' ? 'LIMIT' : 'INCOMPLETE');
     }
-    if (event.type === 'response.output_text.delta') {
-      check(typeof event.delta === 'string', 'INCOMPLETE');
-      deltas += event.delta;
-    }
+    if (event.type === 'response.output_text.delta') appendDelta(deltas, event);
     if (event.type === 'response.completed') result = completion(event.response, deltas, model);
   }
   try {

@@ -46,6 +46,18 @@ function completed(text = '게임') {
     output: [{ type: 'reasoning' }, { role: 'assistant', type: 'message', status: 'completed',
       content: [{ type: 'output_text', text }] }] } };
 }
+function phased(...messages) {
+  const terminal = completed();
+  terminal.response.output = messages;
+  return terminal;
+}
+function message(id, phase, text) {
+  return { type: 'message', id, phase, role: 'assistant', status: 'completed',
+    content: [{ type: 'output_text', text }] };
+}
+function fragment(output_index, item_id, delta) {
+  return { type: 'response.output_text.delta', output_index, item_id, content_index: 0, delta };
+}
 async function fixture(t) {
   const home = await mkdtemp(join(tmpdir(), 'zuku-local-'));
   const previousHome = process.env.HOME;
@@ -291,6 +303,74 @@ test('explicit per-request consent, model allowlist and one completed direct SSE
     input: [{ role: 'user', content: app.input }], store: false, stream: true });
 });
 
+test('only the final answer survives interleaved commentary, reasoning and indexed text fragments', async t => {
+  const f = await fixture(t);
+  await f.connect();
+  const terminal = phased({ type: 'reasoning' }, message('first', 'commentary', '시작합니다.'),
+    { type: 'reasoning' }, message('second', 'commentary', '잠시만요.'),
+    message('answer', 'final_answer', '게임'));
+  f.response = () => sse([
+    fragment(1, 'first', '시작'), fragment(1, 'first', '합니다.'),
+    fragment(3, 'second', '잠시'), fragment(4, 'answer', '게'),
+    fragment(3, 'second', '만요.'), fragment(4, 'answer', '임'), terminal, '[DONE]'
+  ]);
+  const reply = await generate(app);
+  assert.equal(reply.text, '게임');
+  assert.doesNotMatch(JSON.stringify(reply), /시작|잠시/);
+  f.response = () => sse([terminal]);
+  assert.equal((await generate(app)).text, '게임');
+});
+
+test('a single final message supports nullable, explicit and omitted phases, with or without indexes', async t => {
+  const f = await fixture(t);
+  await f.connect();
+  for (const phase of [null, 'final_answer', undefined]) {
+    const terminal = phased(message('answer', phase, '게임'));
+    for (const frames of [[terminal], [fragment(0, 'answer', '게임'), terminal],
+      [fragment(undefined, undefined, '게'), fragment(undefined, undefined, '임'), terminal]]) {
+      f.response = () => sse(frames);
+      assert.equal((await generate(app)).text, '게임');
+    }
+  }
+});
+
+test('reject commentary-only, ambiguous, refused, out-of-order and unfinished answers', async t => {
+  const f = await fixture(t);
+  await f.connect();
+  const note = message('note', 'commentary', '안내');
+  const answer = message('answer', 'final_answer', '게임');
+  for (const items of [
+    [note], [message('note', 'commentary', demoText)], [note, { type: 'reasoning' }],
+    [answer, note], [answer, answer], [message('other', null, '게임'), answer],
+    [{ ...note, status: 'in_progress' }, answer], [{ ...note, role: 'user' }, answer],
+    [{ ...note, content: [{ type: 'refusal' }] }, answer], [{ type: 'function_call' }, answer],
+    [{ ...answer, phase: 'unknown' }], [note, { ...answer, status: 'incomplete' }],
+    [note, { ...answer, content: [{ type: 'refusal' }] }]
+  ]) {
+    f.response = () => sse([phased(...items)]);
+    await assert.rejects(generate(app), { code: 'INCOMPLETE' });
+  }
+});
+
+test('reject fragments bound to the wrong output, id, content or text even with a completed event', async t => {
+  const f = await fixture(t);
+  await f.connect();
+  const terminal = phased({ type: 'reasoning' }, message('note', 'commentary', '안내'),
+    message('answer', 'final_answer', '게임'));
+  const valid = fragment(2, 'answer', '게임');
+  for (const fragments of [
+    [fragment(1, 'note', '안내')], [fragment(1, 'note', '다름'), valid],
+    [fragment(2, 'answer', '다름')], [fragment(2, 'note', '게임')],
+    [fragment(2, 'answer', '게'), fragment(2, 'other', '임')],
+    [fragment(undefined, undefined, '게임')], [fragment(0, undefined, '게임'), valid],
+    [fragment(3, undefined, '게임'), valid], [{ ...valid, content_index: 1 }],
+    ...[-1, 1.5, null, '2'].map(index => [fragment(index, 'answer', '게임')])
+  ]) {
+    f.response = () => sse([...fragments, terminal]);
+    await assert.rejects(generate(app), { code: 'INCOMPLETE' });
+  }
+});
+
 test('no result on truncated, malformed, conflicting, failed, refused or duplicate events', async t => {
   const f = await fixture(t);
   await f.connect();
@@ -378,7 +458,11 @@ test('synthetic SIWC login and direct SSE through CLI to signed, playable ZWF, p
   f.response = () => sse([{type:'response.failed'}]);
   await invoke(command, 1);
   assert.equal(existsSync(join(process.env.HOME, 'test')), false);
-  f.response = () => sse([{ type:'response.output_text.delta',delta:demoText }, completed(demoText)]);
+  f.response = () => sse([phased(message('note', 'commentary', demoText))]);
+  await invoke(command, 1);
+  assert.equal(existsSync(join(process.env.HOME, 'test')), false);
+  f.response = () => sse([fragment(0, 'note', '준비'), fragment(1, 'answer', demoText),
+    phased(message('note', 'commentary', '준비'), message('answer', 'final_answer', demoText))]);
   const result = await invoke(command);
   assert.equal(result.status, 'completed');
   assert.equal(result.model, app.model);
